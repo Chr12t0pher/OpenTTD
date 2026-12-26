@@ -241,6 +241,12 @@ enum class WindowClass : uint16_t {
 	VehicleTimetable,
 
 	/**
+	 * Dispatch pool; %Window numbers:
+	 *   - #GroupID = #DispatchPoolWidgets
+	 */
+	DispatchPool,
+
+	/**
 	 * Company colour selection; %Window numbers:
 	 *   - #CompanyID = #SelectCompanyLiveryWidgets
 	 */

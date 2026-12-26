@@ -10,6 +10,7 @@
 #ifndef TRAIN_H
 #define TRAIN_H
 
+#include "dispatch_type.h"
 #include "core/enum_type.hpp"
 
 #include "newgrf_engine.h"
@@ -109,6 +110,8 @@ struct Train final : public GroundVehicle<Train, VehicleType::Train> {
 	RailTypes railtypes{}; ///< On which rail types the train can run.
 
 	TrackBits track{}; ///< On which track the train currently is.
+	DispatchJob dispatch{}; ///< Job given by a dispatch pool.
+
 	TrainForceProceeding force_proceed{}; ///< How the train should behave when it encounters next obstacle.
 
 	/** Create new Train object. @copydoc GroundVehicle::GroundVehicle */

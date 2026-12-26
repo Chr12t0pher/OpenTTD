@@ -17,6 +17,7 @@
 #include "news_func.h"
 #include "command_func.h"
 #include "company_base.h"
+#include "dispatch_func.h"
 #include "company_func.h"
 #include "train.h"
 #include "aircraft.h"
@@ -876,6 +877,8 @@ void Vehicle::PreDestructor()
 		InvalidateWindowData(WindowClass::VehicleDepot, this->tile);
 	}
 
+	if (this->type == VehicleType::Train) RemoveDispatchMember(Train::From(this));
+
 	if (this->IsPrimaryVehicle()) {
 		CloseWindowById(WindowClass::VehicleView, this->index);
 		CloseWindowById(WindowClass::VehicleOrders, this->index);
@@ -990,6 +993,7 @@ void CallVehicleTicks()
 	_vehicles_to_autoreplace.clear();
 
 	RunEconomyVehicleDayProc();
+	if (_game_mode == GameMode::Normal) RunDispatchPools();
 
 	{
 		PerformanceMeasurer framerate(PerformanceElement::GameLoopEconomy);
@@ -1673,10 +1677,12 @@ void VehicleEnterDepot(Vehicle *v)
 			v->ResetDepotUnbunching();
 
 			/* Announce that the vehicle is waiting to players and AIs. */
-			if (v->owner == _local_company) {
-				AddVehicleAdviceNewsItem(AdviceType::VehicleWaiting, GetEncodedString(STR_NEWS_TRAIN_IS_WAITING + to_underlying(v->type), v->index), v->index);
+			if (!IsHaltedByDispatcher(v)) {
+				if (v->owner == _local_company) {
+					AddVehicleAdviceNewsItem(AdviceType::VehicleWaiting, GetEncodedString(STR_NEWS_TRAIN_IS_WAITING + to_underlying(v->type), v->index), v->index);
+				}
+				AI::NewEvent(v->owner, new ScriptEventVehicleWaitingInDepot(v->index));
 			}
-			AI::NewEvent(v->owner, new ScriptEventVehicleWaitingInDepot(v->index));
 		}
 
 		/* If we've entered our unbunching depot, record the round trip duration. */
@@ -2240,6 +2246,7 @@ void Vehicle::BeginLoading()
 		/* Now both order indices point to the destination station, and we can start loading */
 		this->current_order.MakeLoading(true);
 		UpdateVehicleTimetable(this, true);
+		DispatchTrainArrived(this);
 
 		/* Furthermore add the Non Stop flag to mark that this station
 		 * is the actual destination of the vehicle, which is (for example)
@@ -2254,7 +2261,7 @@ void Vehicle::BeginLoading()
 		 * While only groundvehicles have implicit orders, e.g. aircraft might still enter
 		 * the 'wrong' terminal when skipping orders etc. */
 		Order *in_list = this->GetOrder(this->cur_implicit_order_index);
-		if (this->IsGroundVehicle() &&
+		if (this->IsGroundVehicle() && !IsDispatchMember(this) &&
 				(in_list == nullptr || !in_list->IsType(OT_IMPLICIT) ||
 				in_list->GetDestination() != this->last_station_visited)) {
 			bool suppress_implicit_orders = this->GetGroundVehicleFlags().Test(GroundVehicleFlag::SuppressImplicitOrders);
@@ -2461,6 +2468,7 @@ void Vehicle::HandleLoading(bool mode)
 
 			/* Not the first call for this tick, or still loading */
 			if (mode || !this->vehicle_flags.Test(VehicleFlag::LoadingFinished) || this->current_order_time < wait_time) return;
+			if (!MayDispatchTrainLeaveStation(this)) return;
 
 			this->PlayLeaveStationSound();
 

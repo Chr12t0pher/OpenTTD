@@ -942,6 +942,7 @@ STR_NEWS_AIRCRAFT_IS_WAITING                                    :{WHITE}{VEHICLE
 
 # Order review system / warnings
 STR_NEWS_VEHICLE_HAS_TOO_FEW_ORDERS                             :{WHITE}{VEHICLE} has too few orders in the schedule
+STR_NEWS_DISPATCH_POOL_DISABLED                                 :{WHITE}The dispatch pool of {GROUP} has been switched off as it lost its drop-off
 STR_NEWS_VEHICLE_HAS_VOID_ORDER                                 :{WHITE}{VEHICLE} has an invalid order
 STR_NEWS_VEHICLE_HAS_DUPLICATE_ENTRY                            :{WHITE}{VEHICLE} has duplicate orders
 STR_NEWS_VEHICLE_HAS_INVALID_ENTRY                              :{WHITE}{VEHICLE} has an invalid station in its orders
@@ -5432,6 +5433,23 @@ STR_ERROR_GROUP_CAN_T_SET_PARENT_RECURSION                      :loops in the gr
 STR_ERROR_GROUP_CAN_T_REMOVE_ALL_VEHICLES                       :Can't remove all vehicles from this group...
 STR_ERROR_GROUP_CAN_T_ADD_VEHICLE                               :Can't add the vehicle to this group...
 STR_ERROR_GROUP_CAN_T_ADD_SHARED_VEHICLE                        :Can't add shared vehicles to group...
+
+# Dispatch pool errors
+STR_ERROR_DISPATCH_CONTROLS_TRAIN                               :This train is controlled by a dispatch pool
+STR_ERROR_DISPATCH_OTHER_CARGO_ON_BOARD                         :... a train carries a different cargo than the dispatch pool
+STR_ERROR_DISPATCH_MIXED_CARGO                                  :... a train can load other cargoes than that of the dispatch pool
+STR_ERROR_DISPATCH_NO_CARGO                                     :... no cargo has been chosen
+STR_ERROR_DISPATCH_NO_DROPOFF                                   :... no drop-off has been chosen
+STR_ERROR_DISPATCH_NO_PICKUPS                                   :... there are no pickups
+STR_ERROR_DISPATCH_NO_RAIL_STATION                              :... this station has no railway platforms
+STR_ERROR_DISPATCH_PICKUP_IN_OTHER_POOL                         :... another dispatch pool already collects this cargo here
+STR_ERROR_DISPATCH_DROPOFF_IS_PICKUP                            :... the drop-off can't be a pickup as well
+STR_ERROR_DISPATCH_ALREADY_PICKUP                               :... this station is already a pickup
+STR_ERROR_DISPATCH_TOO_MANY_PICKUPS                             :... too many pickups
+STR_ERROR_DISPATCH_POOL_ENABLED                                 :... switch the dispatch pool off first
+STR_ERROR_DISPATCH_CAN_T_CHANGE                                 :Can't change dispatch pool...
+STR_ERROR_DISPATCH_CAN_T_ENABLE                                 :Can't switch on dispatch pool...
+STR_ERROR_DISPATCH_CAN_T_ADD_PICKUP                             :Can't add pickup...
 
 # Generic vehicle errors
 

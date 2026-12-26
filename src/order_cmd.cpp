@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "debug.h"
 #include "command_func.h"
+#include "dispatch_func.h"
 #include "company_func.h"
 #include "news_func.h"
 #include "strings_func.h"
@@ -626,6 +627,8 @@ CommandCost CmdInsertOrder(DoCommandFlags flags, VehicleID veh, VehicleOrderID s
 
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
+	if (ret.Failed()) return ret;
 
 	/* Validate properties we don't want to have different from default as they are set by other commands. */
 	if (new_order.GetRefitCargo() != CARGO_NO_REFIT || new_order.GetWaitTime() != 0 || new_order.GetTravelTime() != 0 || new_order.GetMaxSpeed() != UINT16_MAX) return CMD_ERROR;
@@ -944,6 +947,8 @@ CommandCost CmdDeleteOrder(DoCommandFlags flags, VehicleID veh_id, VehicleOrderI
 
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
+	if (ret.Failed()) return ret;
 
 	/* If we did not select an order, we maybe want to de-clone the orders */
 	if (sel_ord >= v->GetNumOrders()) return DecloneOrder(v, flags);
@@ -1046,6 +1051,8 @@ CommandCost CmdSkipToOrder(DoCommandFlags flags, VehicleID veh_id, VehicleOrderI
 
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
+	if (ret.Failed()) return ret;
 
 	if (flags.Test(DoCommandFlag::Execute)) {
 		if (v->current_order.IsType(OT_LOADING)) v->LeaveStation();
@@ -1082,6 +1089,8 @@ CommandCost CmdMoveOrder(DoCommandFlags flags, VehicleID veh, VehicleOrderID mov
 	if (v == nullptr || !IsCompanyBuildableVehicleType(v) || !v->IsPrimaryVehicle()) return CMD_ERROR;
 
 	CommandCost ret = CheckOwnership(v->owner);
+	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
 	if (ret.Failed()) return ret;
 
 	/* Don't make senseless movements */
@@ -1182,6 +1191,8 @@ CommandCost CmdModifyOrder(DoCommandFlags flags, VehicleID veh, VehicleOrderID s
 	if (v == nullptr || !IsCompanyBuildableVehicleType(v) || !v->IsPrimaryVehicle()) return CMD_ERROR;
 
 	CommandCost ret = CheckOwnership(v->owner);
+	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
 	if (ret.Failed()) return ret;
 
 	/* Is it a valid order? */
@@ -1509,6 +1520,8 @@ CommandCost CmdCloneOrder(DoCommandFlags flags, CloneOptions action, VehicleID v
 
 	CommandCost ret = CheckOwnership(dst->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(dst);
+	if (ret.Failed()) return ret;
 
 	switch (action) {
 		case CO_SHARE: {
@@ -1518,6 +1531,8 @@ CommandCost CmdCloneOrder(DoCommandFlags flags, CloneOptions action, VehicleID v
 			if (src == nullptr || !IsCompanyBuildableVehicleType(src) || !src->IsPrimaryVehicle() || dst->type != src->type || dst == src) return CMD_ERROR;
 
 			ret = CheckOwnership(src->owner);
+			if (ret.Failed()) return ret;
+			ret = CheckDispatchOrderChange(src);
 			if (ret.Failed()) return ret;
 
 			/* Trucks can't share orders with busses (and visa versa) */
@@ -1648,6 +1663,8 @@ CommandCost CmdOrderRefit(DoCommandFlags flags, VehicleID veh, VehicleOrderID or
 
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
+	if (ret.Failed()) return ret;
 
 	Order *order = v->GetOrder(order_number);
 	if (order == nullptr) return CMD_ERROR;
@@ -1700,6 +1717,9 @@ void CheckOrders(const Vehicle *v)
 
 	/* Do nothing if we're not the first vehicle in a share-chain. */
 	if (v->FirstShared() != v) return;
+
+	/* The player can't do anything about orders made by a dispatch pool. */
+	if (IsDispatchMember(v)) return;
 
 	/* Only check every 20 days, so that we don't flood the message log */
 	if (v->owner == _local_company && v->day_counter % 20 == 0) {

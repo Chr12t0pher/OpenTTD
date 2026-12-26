@@ -29,6 +29,7 @@
 #include "effectvehicle_func.h"
 #include "core/random_func.hpp"
 #include "company_base.h"
+#include "dispatch_func.h"
 #include "newgrf.h"
 #include "order_backup.h"
 #include "pbs.h"
@@ -1409,6 +1410,7 @@ CommandCost CmdMoveRailVehicle(DoCommandFlags flags, VehicleID src_veh, VehicleI
 				src_head->orders = src->orders;
 				if (src_head->orders != nullptr) src_head->AddToShared(src);
 				src_head->CopyVehicleConfigAndStatistics(src);
+				MoveDispatchJob(src, src_head);
 			}
 			/* Remove stuff not valid anymore for non-front engines. */
 			DeleteVehicleOrders(src);
@@ -1515,6 +1517,7 @@ CommandCost CmdSellRailWagon(DoCommandFlags flags, Vehicle *t, bool sell_chain, 
 
 				/* Copy other important data from the front engine */
 				new_head->CopyVehicleConfigAndStatistics(first);
+				MoveDispatchJob(first, new_head);
 			}
 			GroupStatistics::CountVehicle(new_head, 1); // after copying over the profit, if required
 		} else if (v->IsPrimaryVehicle() && backup_order) {
@@ -3243,6 +3246,8 @@ uint Train::Crash(bool flooded)
 
 		/* Remove the loading indicators (if any) */
 		HideFillingPercent(&this->fill_percent_te_id);
+
+		RemoveDispatchMember(this);
 	}
 
 	victims += this->GroundVehicleBase::Crash(flooded);

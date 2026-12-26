@@ -11,6 +11,7 @@ add_files(
     cheat_sl.cpp
     company_sl.cpp
     depot_sl.cpp
+    dispatch_sl.cpp
     economy_sl.cpp
     engine_sl.cpp
     game_sl.cpp

@@ -19,6 +19,7 @@
 #include "vehiclelist.h"
 #include "core/pool_func.hpp"
 #include "station_base.h"
+#include "dispatch_func.h"
 #include "station_func.h"
 #include "station_kdtree.h"
 #include "roadstop_base.h"
@@ -144,6 +145,8 @@ Station::~Station()
 	}
 
 	CloseWindowById(WindowClass::StationView, index);
+
+	DispatchStationRemoved(this->index);
 
 	/* Now delete all orders that go to the station */
 	RemoveOrderFromAllVehicles(OT_GOTO_STATION, this->index);

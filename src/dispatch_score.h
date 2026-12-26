@@ -11,7 +11,6 @@
 #define DISPATCH_SCORE_H
 
 #include "dispatch_type.h"
-#include "station_type.h"
 
 /** Everything the dispatcher needs to know about a pickup to consider it for one train. */
 struct DispatchCandidate {
@@ -25,16 +24,6 @@ struct DispatchCandidate {
 	bool usable = true; ///< The pickup is valid, reachable and not excluded for this train.
 	bool ever_loaded = true; ///< Some vehicle has tried to load the cargo at this station.
 	bool free_platform = true; ///< At least one platform has no reserved tiles. Only relevant for standby.
-};
-
-/** Why the dispatcher made a decision. */
-enum class DispatchReasonType : uint8_t {
-	NoPickup, ///< No pickup was suitable.
-	CannotCarry, ///< The train has no capacity for the cargo.
-	Normal, ///< The pickup had the best score.
-	Overdue, ///< The pickup had not been served for too long.
-	Bootstrap, ///< The pickup needs a first visit before it gets any cargo.
-	Standby, ///< No pickup was eligible, the train waits at this one.
 };
 
 /** Outcome of a decision, including the figures it was based on. */

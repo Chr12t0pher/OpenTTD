@@ -53,9 +53,9 @@ TEST_CASE("DispatchScore - Minimum load")
 	CHECK(ChooseDispatchPickup(std::vector{MakePickup(1, 50, 0, 0)}, {}, 100).index == 0);
 	CHECK_FALSE(ChooseDispatchPickup(std::vector{MakePickup(1, 49, 0, 0)}, {}, 100).index.has_value());
 
-	/* Even without minimum load there must be something to pick up. */
-	CHECK(ChooseDispatchPickup(std::vector{MakePickup(1, 1, 0, 0)}, { .min_load = 0 }, 100).index == 0);
-	CHECK_FALSE(ChooseDispatchPickup(std::vector{MakePickup(1, 0, 0, 0)}, { .min_load = 0 }, 100).index.has_value());
+	/* Even with the lowest minimum load there must be something to pick up. */
+	CHECK(ChooseDispatchPickup(std::vector{MakePickup(1, 1, 0, 0)}, { .min_load = 1 }, 100).index == 0);
+	CHECK_FALSE(ChooseDispatchPickup(std::vector{MakePickup(1, 0, 0, 0)}, { .min_load = 1 }, 100).index.has_value());
 }
 
 TEST_CASE("DispatchScore - Overdue")

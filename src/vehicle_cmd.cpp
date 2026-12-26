@@ -29,6 +29,7 @@
 #include "ship.h"
 #include "newgrf.h"
 #include "company_base.h"
+#include "dispatch_func.h"
 #include "core/random_func.hpp"
 #include "vehicle_cmd.h"
 #include "aircraft_cmd.h"
@@ -660,6 +661,8 @@ CommandCost CmdStartStopVehicle(DoCommandFlags flags, VehicleID veh_id, bool eva
 		SetWindowDirty(WindowClass::VehicleDepot, v->GetMovingFront()->tile);
 		SetWindowClassesDirty(GetWindowClassForVehicleType(v->type));
 		InvalidateWindowData(WindowClass::VehicleView, v->index);
+
+		if (!flags.Test(DoCommandFlag::AutoReplace)) DispatchTrainStartStop(v);
 	}
 	return CommandCost();
 }
@@ -940,7 +943,10 @@ std::tuple<CommandCost, VehicleID> CmdCloneVehicle(DoCommandFlags flags, TileInd
 		new_veh_id = w_front->index;
 	}
 
-	if (flags.Test(DoCommandFlag::Execute)) {
+	/* A dispatch pool does not accept the clone before it has been refitted, and does not use the orders. */
+	const bool is_dispatched = IsDispatchMember(v_front);
+
+	if (flags.Test(DoCommandFlag::Execute) && !is_dispatched) {
 		/* Cloned vehicles belong to the same group */
 		Command<Commands::AddVehicleToGroup>::Do(flags, v_front->group_id, w_front->index, false, VehicleListIdentifier{});
 	}
@@ -999,7 +1005,9 @@ std::tuple<CommandCost, VehicleID> CmdCloneVehicle(DoCommandFlags flags, TileInd
 		 * the vehicle refitted before doing this, otherwise the moved
 		 * cargo types might not match (passenger vs non-passenger)
 		 */
-		CommandCost result = Command<Commands::CloneOrder>::Do(flags, (share_orders ? CO_SHARE : CO_COPY), w_front->index, v_front->index);
+		CommandCost result = is_dispatched ?
+				ExtractCommandCost(Command<Commands::AddVehicleToGroup>::Do(flags, v_front->group_id, w_front->index, false, VehicleListIdentifier{})) :
+				Command<Commands::CloneOrder>::Do(flags, (share_orders ? CO_SHARE : CO_COPY), w_front->index, v_front->index);
 		if (result.Failed()) {
 			/* The vehicle has already been bought, so now it must be sold again. */
 			Command<Commands::SellVehicle>::Do(flags, w_front->index, true, false, ClientID::Invalid);

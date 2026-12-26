@@ -800,6 +800,20 @@ public:
 	}
 };
 
+/** Saveload handler for the pickups that a train could not reach. */
+class SlVehicleTrainUnreachable : public VectorSaveLoadHandler<SlVehicleTrainUnreachable, Train, DispatchUnreachable> {
+public:
+	/** Saveload description for handler. */
+	static inline const SaveLoad description[] = {
+		SaveLoad::Variable<VarFileType::U16>("station", SLE_OBJECT_ADDRESS(DispatchUnreachable, station)),
+		SaveLoad::Variable<VarFileType::U64>("until", SLE_OBJECT_ADDRESS(DispatchUnreachable, until)),
+	};
+	/** Compatibility saveload description for handler. */
+	static inline const SaveLoadCompatTable compat_description = {};
+
+	std::vector<DispatchUnreachable> &GetVector(Train *v) const override { return v->dispatch.unreachable; }
+};
+
 class SlVehicleTrain : public DefaultSaveLoadHandler<SlVehicleTrain, Vehicle> {
 public:
 	static inline const SaveLoad description[] = {
@@ -812,6 +826,19 @@ public:
 		SaveLoad::Variable<VarFileType::U16>("flags", SLE_OBJECT_ADDRESS(Train, flags), SaveLoadVersion::Yapp),
 		SaveLoad::Variable<VarFileType::U16>("wait_counter", SLE_OBJECT_ADDRESS(Train, wait_counter), SaveLoadVersion::SplitLoadWaitCounters),
 		SaveLoad::Variable<VarFileType::U16>("gv_flags", SLE_OBJECT_ADDRESS(Train, gv_flags), SaveLoadVersion::RvRealisticAcceleration),
+		SaveLoad::Variable<VarFileType::U16>("dispatch.pool", SLE_OBJECT_ADDRESS(Train, dispatch.pool), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U8>("dispatch.phase", SLE_OBJECT_ADDRESS(Train, dispatch.phase), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U16>("dispatch.pickup", SLE_OBJECT_ADDRESS(Train, dispatch.pickup), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::Bool>("dispatch.standby", SLE_OBJECT_ADDRESS(Train, dispatch.standby), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::Bool>("dispatch.halted", SLE_OBJECT_ADDRESS(Train, dispatch.halted), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::Bool>("dispatch.hold", SLE_OBJECT_ADDRESS(Train, dispatch.hold), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U64>("dispatch.load_start_tick", SLE_OBJECT_ADDRESS(Train, dispatch.load_start_tick), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U64>("dispatch.lost_since_tick", SLE_OBJECT_ADDRESS(Train, dispatch.lost_since_tick), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U8>("dispatch.reason", SLE_OBJECT_ADDRESS(Train, dispatch.reason), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U32>("dispatch.reason_unclaimed", SLE_OBJECT_ADDRESS(Train, dispatch.reason_unclaimed), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U32>("dispatch.reason_distance", SLE_OBJECT_ADDRESS(Train, dispatch.reason_distance), SaveLoadVersion::DispatchPools),
+		SaveLoad::Variable<VarFileType::U64>("dispatch.reason_age", SLE_OBJECT_ADDRESS(Train, dispatch.reason_age), SaveLoadVersion::DispatchPools),
+		SaveLoad::StructList<SlVehicleTrainUnreachable>("dispatch.unreachable", SaveLoadVersion::DispatchPools),
 	};
 	static inline const SaveLoadCompatTable compat_description = _vehicle_train_sl_compat;
 

@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "command_func.h"
+#include "dispatch_func.h"
 #include "company_func.h"
 #include "timer/timer_game_tick.h"
 #include "timer/timer_game_economy.h"
@@ -138,6 +139,8 @@ CommandCost CmdChangeTimetable(DoCommandFlags flags, VehicleID veh, VehicleOrder
 
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
+	if (ret.Failed()) return ret;
 
 	Order *order = v->GetOrder(order_number);
 	if (order == nullptr || order->IsType(OT_IMPLICIT)) return CMD_ERROR;
@@ -233,6 +236,8 @@ CommandCost CmdBulkChangeTimetable(DoCommandFlags flags, VehicleID veh, ModifyTi
 
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
+	if (ret.Failed()) return ret;
 
 	if (mtf >= MTF_END) return CMD_ERROR;
 
@@ -267,6 +272,8 @@ CommandCost CmdSetVehicleOnTime(DoCommandFlags flags, VehicleID veh, bool apply_
 	if (!apply_to_group && !v->vehicle_flags.Test(VehicleFlag::TimetableStarted)) return CommandCost(STR_ERROR_TIMETABLE_NOT_STARTED);
 
 	CommandCost ret = CheckOwnership(v->owner);
+	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
 	if (ret.Failed()) return ret;
 
 	if (flags.Test(DoCommandFlag::Execute)) {
@@ -353,6 +360,8 @@ CommandCost CmdSetTimetableStart(DoCommandFlags flags, VehicleID veh_id, bool ti
 
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
+	if (ret.Failed()) return ret;
 
 	TimerGameTick::Ticks total_duration = v->orders->GetTimetableTotalDuration();
 
@@ -426,6 +435,8 @@ CommandCost CmdAutofillTimetable(DoCommandFlags flags, VehicleID veh, bool autof
 	if (v == nullptr || !IsCompanyBuildableVehicleType(v) || !v->IsPrimaryVehicle() || v->orders == nullptr) return CMD_ERROR;
 
 	CommandCost ret = CheckOwnership(v->owner);
+	if (ret.Failed()) return ret;
+	ret = CheckDispatchOrderChange(v);
 	if (ret.Failed()) return ret;
 
 	if (flags.Test(DoCommandFlag::Execute)) {

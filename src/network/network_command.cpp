@@ -19,6 +19,7 @@
 #include "../autoreplace_cmd.h"
 #include "../company_cmd.h"
 #include "../depot_cmd.h"
+#include "../dispatch_cmd.h"
 #include "../dock_cmd.h"
 #include "../economy_cmd.h"
 #include "../engine_cmd.h"
