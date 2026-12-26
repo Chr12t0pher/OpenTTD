@@ -156,6 +156,9 @@ add_files(
     direction_type.h
     disaster_vehicle.cpp
     disaster_vehicle.h
+    dispatch_score.cpp
+    dispatch_score.h
+    dispatch_type.h
     dock_cmd.h
     dock_gui.cpp
     driver.cpp
