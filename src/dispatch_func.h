@@ -64,6 +64,7 @@ CommandCost CheckDispatchOrderChange(const Vehicle *v);
 CommandCost CheckDispatchGroupChange(const Vehicle *v, GroupID group);
 
 /* For the commands and the user interface. */
+std::pair<uint16_t, uint16_t> GetDispatchSettingRange(DispatchSetting setting);
 std::vector<DispatchPickupStatus> GetDispatchPickupStatus(const DispatchPool &pool);
 CommandCost CheckTrainForDispatchPool(const Train *v, const DispatchPool &pool);
 void EnableDispatchPool(DispatchPool &pool);

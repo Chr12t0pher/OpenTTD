@@ -161,6 +161,8 @@ add_files(
     dispatch_cmd.cpp
     dispatch_cmd.h
     dispatch_func.h
+    dispatch_gui.cpp
+    dispatch_gui.h
     dispatch_score.cpp
     dispatch_score.h
     dispatch_type.h

@@ -22,6 +22,8 @@
 #include "train.h"
 #include "aircraft.h"
 #include "depot_map.h"
+#include "dispatch_func.h"
+#include "dispatch_gui.h"
 #include "group_gui.h"
 #include "strings_func.h"
 #include "vehicle_func.h"
@@ -2895,6 +2897,9 @@ static constexpr std::initializer_list<NWidgetPart> _nested_vehicle_view_widgets
 			NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(18, 0), SetResize(0, 1), EndContainer(),
 		EndContainer(),
 	EndContainer(),
+	NWidget(NWID_SELECTION, Colours::Invalid, WID_VV_DISPATCH_SEL),
+		NWidget(WWT_PUSHBTN, Colours::Grey, WID_VV_DISPATCH), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_VEHICLE_VIEW_DISPATCH_TOOLTIP),
+	EndContainer(),
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_PUSHBTN, Colours::Grey, WID_VV_START_STOP), SetResize(1, 0), SetFill(1, 0),
 		NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_VV_ORDER_LOCATION), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION, STR_VEHICLE_VIEW_ORDER_LOCATION_TOOLTIP),
@@ -3036,9 +3041,19 @@ private:
 		}
 	}
 
+	/**
+	 * Show the line about the dispatcher for members of a dispatch pool only.
+	 * @return Whether the layout of the window changed.
+	 */
+	bool UpdateDispatchPlane()
+	{
+		return this->GetWidget<NWidgetStacked>(WID_VV_DISPATCH_SEL)->SetDisplayedPlane(IsDispatchMember(Vehicle::Get(this->window_number)) ? 0 : SZSP_NONE);
+	}
+
 public:
 	VehicleViewWindow(WindowDesc &desc, WindowNumber window_number) : Window(desc)
 	{
+		this->window_number = window_number;
 		this->flags.Set(WindowFlag::DisableVpScroll);
 		this->CreateNestedTree();
 
@@ -3079,6 +3094,7 @@ public:
 
 			default: NOT_REACHED();
 		}
+		this->UpdateDispatchPlane();
 		this->FinishInitNested(window_number);
 		this->owner = v->owner;
 		this->GetWidget<NWidgetViewport>(WID_VV_VIEWPORT)->InitializeViewport(this, static_cast<VehicleID>(this->window_number), ScaleZoomGUI(_vehicle_view_zoom_levels[v->type]));
@@ -3111,6 +3127,10 @@ public:
 		switch (widget) {
 			case WID_VV_START_STOP:
 				size.height = std::max<uint>({size.height, (uint)GetCharacterHeight(FontSize::Normal), GetScaledSpriteSize(SPR_WARNING_SIGN).height, GetScaledSpriteSize(SPR_FLAG_VEH_STOPPED).height, GetScaledSpriteSize(SPR_FLAG_VEH_RUNNING).height}) + padding.height;
+				break;
+
+			case WID_VV_DISPATCH:
+				size.height = 2 * GetCharacterHeight(FontSize::Normal) + padding.height;
 				break;
 
 			case WID_VV_FORCE_PROCEED:
@@ -3262,6 +3282,11 @@ public:
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
+		if (widget == WID_VV_DISPATCH) {
+			const Vehicle *v = Vehicle::Get(this->window_number);
+			if (IsDispatchMember(v)) DrawStringMultiLine(r.Shrink(WidgetDimensions::scaled.framerect), GetDispatchReasonString(v), TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+			return;
+		}
 		if (widget != WID_VV_START_STOP) return;
 
 		/* Draw the flag plus orders. */
@@ -3293,6 +3318,10 @@ public:
 
 			case WID_VV_START_STOP: // start stop
 				StartStopVehicle(v, false);
+				break;
+
+			case WID_VV_DISPATCH: // Show the dispatch pool
+				if (IsDispatchMember(v)) ShowDispatchPoolWindow(v->group_id);
 				break;
 
 			case WID_VV_ORDER_LOCATION: {
@@ -3451,6 +3480,7 @@ public:
 			return;
 		}
 
+		if (gui_scope && this->UpdateDispatchPlane()) this->ReInit();
 		this->UpdatePlanes();
 		this->UpdateButtons();
 		this->SetDirty();

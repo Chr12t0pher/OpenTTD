@@ -144,6 +144,23 @@ CommandCost CmdSetDispatchPoolEnabled(DoCommandFlags flags, DispatchPoolID pool_
 }
 
 /**
+ * Get the values allowed for a setting of a dispatch pool.
+ * @param setting The setting.
+ * @return The lowest and highest value; times are in days.
+ */
+std::pair<uint16_t, uint16_t> GetDispatchSettingRange(DispatchSetting setting)
+{
+	switch (setting) {
+		case DispatchSetting::MinLoad: return {1, 100};
+		case DispatchSetting::MaxWait: return {1, 3650};
+		case DispatchSetting::MaxLoadTime: return {1, 365};
+		case DispatchSetting::DropoffAction: return {0, to_underlying(DispatchDropoffAction::End) - 1};
+		case DispatchSetting::SpareAction: return {0, to_underlying(DispatchSpareAction::End) - 1};
+		default: return {0, 100};
+	}
+}
+
+/**
  * Change one of the settings of a dispatch pool.
  * @param flags Type of operation.
  * @param pool_id The pool.
@@ -156,23 +173,23 @@ CommandCost CmdSetDispatchPoolPolicy(DoCommandFlags flags, DispatchPoolID pool_i
 	DispatchPool *pool = GetOwnPool(pool_id);
 	if (pool == nullptr) return CMD_ERROR;
 
-	/* Change a copy, so the ranges need to be checked only once. */
+	if (setting >= DispatchSetting::End) return CMD_ERROR;
+	const auto [min, max] = GetDispatchSettingRange(setting);
+	if (value < min || value > max) return CMD_ERROR;
+
 	DispatchPolicy policy = pool->policy;
-	uint16_t min = 0;
-	uint16_t max = 100;
 	switch (setting) {
-		case DispatchSetting::MinLoad: min = 1; policy.min_load = ClampTo<uint8_t>(value); break;
-		case DispatchSetting::MaxWait: min = 1; max = 3650; policy.max_wait = uint64_t{value} * Ticks::DAY_TICKS; break;
-		case DispatchSetting::MaxLoadTime: min = 1; max = 365; policy.max_load_time = uint64_t{value} * Ticks::DAY_TICKS; break;
-		case DispatchSetting::CargoWeight: policy.cargo_weight = ClampTo<uint8_t>(value); break;
-		case DispatchSetting::WaitingWeight: policy.waiting_weight = ClampTo<uint8_t>(value); break;
-		case DispatchSetting::DistanceWeight: policy.distance_weight = ClampTo<uint8_t>(value); break;
-		case DispatchSetting::PriorityWeight: policy.priority_weight = ClampTo<uint8_t>(value); break;
-		case DispatchSetting::DropoffAction: max = to_underlying(DispatchDropoffAction::End) - 1; policy.dropoff_action = static_cast<DispatchDropoffAction>(value); break;
-		case DispatchSetting::SpareAction: max = to_underlying(DispatchSpareAction::End) - 1; policy.spare_action = static_cast<DispatchSpareAction>(value); break;
+		case DispatchSetting::MinLoad: policy.min_load = static_cast<uint8_t>(value); break;
+		case DispatchSetting::MaxWait: policy.max_wait = uint64_t{value} * Ticks::DAY_TICKS; break;
+		case DispatchSetting::MaxLoadTime: policy.max_load_time = uint64_t{value} * Ticks::DAY_TICKS; break;
+		case DispatchSetting::CargoWeight: policy.cargo_weight = static_cast<uint8_t>(value); break;
+		case DispatchSetting::WaitingWeight: policy.waiting_weight = static_cast<uint8_t>(value); break;
+		case DispatchSetting::DistanceWeight: policy.distance_weight = static_cast<uint8_t>(value); break;
+		case DispatchSetting::PriorityWeight: policy.priority_weight = static_cast<uint8_t>(value); break;
+		case DispatchSetting::DropoffAction: policy.dropoff_action = static_cast<DispatchDropoffAction>(value); break;
+		case DispatchSetting::SpareAction: policy.spare_action = static_cast<DispatchSpareAction>(value); break;
 		default: return CMD_ERROR;
 	}
-	if (value < min || value > max) return CMD_ERROR;
 
 	if (flags.Test(DoCommandFlag::Execute)) {
 		pool->policy = policy;

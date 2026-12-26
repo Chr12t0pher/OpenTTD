@@ -298,6 +298,21 @@ static Order MakeDepotOrder(DepotID depot)
 }
 
 /**
+ * Replace an order of a member by another one.
+ * @param v The train.
+ * @param index Index of the order to replace.
+ * @param order The new order.
+ */
+static void ReplaceOrder(Train *v, VehicleOrderID index, const Order &order)
+{
+	Order &old = *v->GetOrder(index);
+	/* The travel and waiting times that were measured for the old order are part of cached totals. */
+	v->orders->UpdateTimetableDuration(order.GetTimetabledWait() + order.GetTimetabledTravel() - old.GetTimetabledWait() - old.GetTimetabledTravel());
+	v->orders->UpdateTotalDuration(order.GetWaitTime() + order.GetTravelTime() - old.GetWaitTime() - old.GetTravelTime());
+	old = order;
+}
+
+/**
  * Give a train the two orders of a member, and make one of them the current one.
  * @param pool The pool.
  * @param v The train.
@@ -314,8 +329,8 @@ static void SetOrders(const DispatchPool &pool, Train *v, const Order &first, Ve
 		v->orders = OrderList::Create(std::vector<Order>{first, MakeDropoffOrder(pool)}, v);
 		InvalidateVehicleOrder(v, VIWD_REMOVE_ALL_ORDERS);
 	} else {
-		*v->GetOrder(ORDER_PICKUP) = first;
-		*v->GetOrder(ORDER_DROPOFF) = MakeDropoffOrder(pool);
+		ReplaceOrder(v, ORDER_PICKUP, first);
+		ReplaceOrder(v, ORDER_DROPOFF, MakeDropoffOrder(pool));
 		InvalidateVehicleOrder(v, VIWD_MODIFY_ORDERS);
 	}
 	v->cur_implicit_order_index = v->cur_real_order_index = current;
@@ -631,7 +646,7 @@ void UpdateDispatchDropoff(DispatchPool &pool)
 {
 	for (VehicleID id : pool.members) {
 		Train *v = Train::Get(id);
-		*v->GetOrder(ORDER_DROPOFF) = MakeDropoffOrder(pool);
+		ReplaceOrder(v, ORDER_DROPOFF, MakeDropoffOrder(pool));
 		InvalidateVehicleOrder(v, VIWD_MODIFY_ORDERS);
 	}
 }
@@ -678,8 +693,9 @@ void DispatchDepotRemoved(DepotID depot)
 		}
 		/* The setting may have been changed since a train was sent to the depot. */
 		for (VehicleID id : pool->members) {
-			Order *order = Train::Get(id)->GetOrder(ORDER_PICKUP);
-			if (order->IsType(OT_GOTO_DEPOT) && order->GetDestination() == depot) *order = MakeDepotOrder(DepotID::Invalid());
+			Train *v = Train::Get(id);
+			const Order *order = v->GetOrder(ORDER_PICKUP);
+			if (order->IsType(OT_GOTO_DEPOT) && order->GetDestination() == depot) ReplaceOrder(v, ORDER_PICKUP, MakeDepotOrder(DepotID::Invalid()));
 		}
 	}
 }
@@ -895,9 +911,9 @@ static void CheckLostTrain(const DispatchPool &pool, Train *v)
 	if (job.phase == DispatchPhase::ToPickup) {
 		job.unreachable.push_back({ .station = job.pickup, .until = TimerGameTick::counter + UNREACHABLE_TIME });
 		CancelJob(pool, v);
-	} else if (Order *order = v->GetOrder(ORDER_PICKUP); order->IsType(OT_GOTO_DEPOT)) {
+	} else if (v->GetOrder(ORDER_PICKUP)->IsType(OT_GOTO_DEPOT)) {
 		/* The depot chosen by the player can't be reached. */
-		*order = MakeDepotOrder(DepotID::Invalid());
+		ReplaceOrder(v, ORDER_PICKUP, MakeDepotOrder(DepotID::Invalid()));
 		job.lost_since_tick = 0;
 	}
 }
@@ -981,6 +997,9 @@ void CheckDispatchPoolCaches()
 		if (old_members[i] != pool->members) {
 			Debug(Facility::Desync, Severity::Warning, "warning: dispatch pool member cache mismatch: pool {}", pool->index);
 		}
+#ifdef WITH_ASSERT
+		for (VehicleID id : pool->members) Train::Get(id)->orders->DebugCheckSanity();
+#endif
 		i++;
 	}
 }

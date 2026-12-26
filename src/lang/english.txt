@@ -4222,6 +4222,8 @@ STR_GROUP_CREATE_TOOLTIP                                        :{BLACK}Click to
 STR_GROUP_DELETE_TOOLTIP                                        :{BLACK}Delete the selected group
 STR_GROUP_RENAME_TOOLTIP                                        :{BLACK}Rename the selected group
 STR_GROUP_LIVERY_TOOLTIP                                        :{BLACK}Change livery of the selected group
+STR_GROUP_DISPATCH                                              :{BLACK}Dispatch
+STR_GROUP_DISPATCH_TOOLTIP                                      :{BLACK}Open the dispatch pool of the selected group, which assigns its trains to pickups automatically
 STR_GROUP_REPLACE_PROTECTION_TOOLTIP                            :{BLACK}Click to protect this group from global autoreplace. Ctrl+Click to also protect sub-groups
 
 STR_QUERY_GROUP_DELETE_CAPTION                                  :{WHITE}Delete Group
@@ -4541,6 +4543,97 @@ STR_REPLACE_REMOVE_WAGON                                        :{BLACK}Wagon re
 STR_REPLACE_REMOVE_WAGON_TOOLTIP                                :{BLACK}Make autoreplace keep the length of a train the same by removing wagons (starting at the front), if replacing the engine would make the train longer
 STR_REPLACE_REMOVE_WAGON_GROUP_HELP                             :{STRING}. Ctrl+Click to also apply to sub-groups
 
+# Dispatch pool window
+STR_DISPATCH_POOL_CAPTION                                       :{WHITE}{GROUP} - Dispatch Pool
+STR_DISPATCH_POOL_ON                                            :{BLACK}Dispatching: on
+STR_DISPATCH_POOL_OFF                                           :{BLACK}Dispatching: off
+STR_DISPATCH_POOL_ENABLE_TOOLTIP                                :{BLACK}Switch the dispatch pool on or off. While it is on, it controls the orders of all trains in this group (not those in its subgroups)
+STR_DISPATCH_POOL_DELETE                                        :{BLACK}Delete pool
+STR_DISPATCH_POOL_DELETE_TOOLTIP                                :{BLACK}Delete the dispatch pool. The trains and their group are kept
+STR_DISPATCH_POOL_CARGO                                         :{BLACK}Cargo: {STRING}
+STR_DISPATCH_POOL_NO_CARGO                                      :{BLACK}Cargo: (choose)
+STR_DISPATCH_POOL_CARGO_TOOLTIP                                 :{BLACK}Choose the cargo to collect. This can only be changed while the pool is off
+STR_DISPATCH_POOL_DROPOFF                                       :{BLACK}Drop-off: {STATION}
+STR_DISPATCH_POOL_NO_DROPOFF                                    :{BLACK}Drop-off: (choose)
+STR_DISPATCH_POOL_DROPOFF_TOOLTIP                               :{BLACK}Click here, then click the station on the map to which all cargo is brought
+STR_DISPATCH_POOL_DEPOT                                         :{BLACK}Idle depot: {DEPOT}
+STR_DISPATCH_POOL_DEPOT_NEAREST                                 :{BLACK}Idle depot: nearest
+STR_DISPATCH_POOL_DEPOT_TOOLTIP                                 :{BLACK}Choose the depot in which trains without a job wait
+STR_DISPATCH_POOL_DROPOFF_ACTION                                :{BLACK}At drop-off: {STRING}
+STR_DISPATCH_POOL_DROPOFF_ACTION_TOOLTIP                        :{BLACK}Choose what happens at the drop-off: transfer the cargo for other vehicles to pick up, or deliver it if the station accepts it
+STR_DISPATCH_POOL_SPARE_ACTION                                  :{BLACK}Spare trains: {STRING}
+STR_DISPATCH_POOL_SPARE_ACTION_TOOLTIP                          :{BLACK}Choose where trains wait when no pickup has enough cargo
+STR_DISPATCH_POOL_MIN_LOAD                                      :{BLACK}Minimum load: {COMMA}%
+STR_DISPATCH_POOL_MIN_LOAD_TOOLTIP                              :{BLACK}A train is only sent to a pickup when there is cargo to fill this part of the train that no other train is going to collect
+STR_DISPATCH_POOL_MAX_WAIT                                      :{BLACK}Maximum wait: {COMMA} day{P "" s}
+STR_DISPATCH_POOL_MAX_WAIT_TOOLTIP                              :{BLACK}After this time without service, a pickup with any cargo is served first, whatever its load
+STR_DISPATCH_POOL_MAX_LOAD_TIME                                 :{BLACK}Maximum loading time: {COMMA} day{P "" s}
+STR_DISPATCH_POOL_MAX_LOAD_TIME_TOOLTIP                         :{BLACK}After this time at a pickup, a train with any cargo leaves without waiting for a full load
+STR_DISPATCH_POOL_CARGO_WEIGHT                                  :{BLACK}Weight of cargo: {COMMA}
+STR_DISPATCH_POOL_CARGO_WEIGHT_TOOLTIP                          :{BLACK}How strongly to prefer pickups that can fill the train
+STR_DISPATCH_POOL_WAITING_WEIGHT                                :{BLACK}Weight of waiting time: {COMMA}
+STR_DISPATCH_POOL_WAITING_WEIGHT_TOOLTIP                        :{BLACK}How strongly to prefer pickups that have not been served for long
+STR_DISPATCH_POOL_DISTANCE_WEIGHT                               :{BLACK}Weight of distance: {COMMA}
+STR_DISPATCH_POOL_DISTANCE_WEIGHT_TOOLTIP                       :{BLACK}How strongly to prefer pickups near the train
+STR_DISPATCH_POOL_PRIORITY_WEIGHT                               :{BLACK}Weight of priority: {COMMA}
+STR_DISPATCH_POOL_PRIORITY_WEIGHT_TOOLTIP                       :{BLACK}How strongly the priority set for each pickup counts
+STR_DISPATCH_POOL_PICKUPS_TOOLTIP                               :{BLACK}Pickups - click on a pickup to select it. Ctrl+Click or double-click to centre the main view on the station
+STR_DISPATCH_POOL_ADD_PICKUP                                    :{BLACK}Add pickups
+STR_DISPATCH_POOL_ADD_PICKUP_TOOLTIP                            :{BLACK}Click here, then click each station on the map where cargo has to be collected
+STR_DISPATCH_POOL_REMOVE_PICKUP                                 :{BLACK}Remove
+STR_DISPATCH_POOL_REMOVE_PICKUP_TOOLTIP                         :{BLACK}Remove the selected pickup
+STR_DISPATCH_POOL_PRIORITY                                      :{BLACK}Priority
+STR_DISPATCH_POOL_PRIORITY_TOOLTIP                              :{BLACK}Change the priority of the selected pickup
+STR_DISPATCH_POOL_MAX_TRAINS                                    :{BLACK}Train limit
+STR_DISPATCH_POOL_MAX_TRAINS_TOOLTIP                            :{BLACK}Change how many trains can be assigned to the selected pickup at once
+STR_DISPATCH_POOL_HELP                                          :Choose a cargo and a drop-off, add pickups, and switch dispatching on. The orders of the trains in this group are then replaced by those of the dispatcher
+STR_DISPATCH_POOL_MEMBERS                                       :{BLACK}Trains: {COMMA}
+STR_DISPATCH_POOL_MEMBERS_WORKING                               :{BLACK}Travelling to pickup: {COMMA}   Loading: {COMMA}   Delivering: {COMMA}
+STR_DISPATCH_POOL_MEMBERS_SPARE                                 :{BLACK}On standby: {COMMA}   Idle: {COMMA}
+STR_DISPATCH_POOL_NO_DEPOT                                      :{RED}Some trains have nowhere to wait: no depot can be reached
+STR_DISPATCH_PRIORITY_LOW                                       :Low
+STR_DISPATCH_PRIORITY_NORMAL                                    :Normal
+STR_DISPATCH_PRIORITY_HIGH                                      :High
+STR_DISPATCH_DROPOFF_ACTION_TRANSFER                            :Transfer
+STR_DISPATCH_DROPOFF_ACTION_UNLOAD                              :Unload and accept
+STR_DISPATCH_SPARE_ACTION_PICKUP                                :Wait at a pickup
+STR_DISPATCH_SPARE_ACTION_DEPOT                                 :Wait in a depot
+STR_DISPATCH_DEPOT_NEAREST                                      :Nearest depot
+STR_DISPATCH_DEPOT_CHOOSE                                       :Choose a depot on the map
+STR_DISPATCH_COLUMN_STATION                                     :Pickup
+STR_DISPATCH_COLUMN_WAITING                                     :Waiting
+STR_DISPATCH_COLUMN_CLAIMED                                     :Claimed
+STR_DISPATCH_COLUMN_TRAINS                                      :Trains
+STR_DISPATCH_COLUMN_LAST_SERVICE                                :Last service
+STR_DISPATCH_COLUMN_STATUS                                      :Status
+STR_DISPATCH_COLUMN_PRIORITY                                    :Priority
+STR_DISPATCH_COLUMN_MAX_TRAINS                                  :Limit
+STR_DISPATCH_STATUS_OK                                          :OK
+STR_DISPATCH_STATUS_OVERDUE                                     :Overdue
+STR_DISPATCH_STATUS_UNREACHABLE                                 :Unreachable
+STR_DISPATCH_DAYS                                               :{COMMA} day{P "" s}
+STR_DISPATCH_NO_LIMIT                                           :None
+
+STR_DISPATCH_QUERY_ENABLE_CAPTION                               :{WHITE}Switch On Dispatching
+STR_DISPATCH_QUERY_ENABLE_TEXT                                  :{WHITE}Some trains in this group have orders. These will be deleted for good. Are you sure you want the dispatcher to take over?
+STR_DISPATCH_QUERY_DELETE_CAPTION                               :{WHITE}Delete Dispatch Pool
+STR_DISPATCH_QUERY_DELETE_TEXT                                  :{WHITE}Are you sure you want to delete this dispatch pool, with its settings and list of pickups?
+STR_DISPATCH_QUERY_MAX_TRAINS_CAPTION                           :{WHITE}Maximum number of trains (0 for no limit)
+STR_DISPATCH_QUERY_WEIGHT_CAPTION                               :{WHITE}Weight (0-100)
+STR_DISPATCH_QUERY_PERCENTAGE_CAPTION                           :{WHITE}Percentage (1-100)
+STR_DISPATCH_QUERY_DAYS_CAPTION                                 :{WHITE}Number of days
+
+STR_DISPATCH_REASON_NORMAL                                      :Dispatch: {STATION} - {CARGO_SHORT} unclaimed, waiting {COMMA} day{P "" s}, distance {COMMA}
+STR_DISPATCH_REASON_OVERDUE                                     :Dispatch: {STATION} - overdue ({COMMA} day{P "" s})
+STR_DISPATCH_REASON_BOOTSTRAP                                   :Dispatch: {STATION} - first visit, to get cargo delivered there
+STR_DISPATCH_REASON_STANDBY                                     :Dispatch: {STATION} - on standby, no pickup has a {COMMA}% load
+STR_DISPATCH_REASON_NO_PICKUP                                   :Dispatch: idle in depot - no pickup has a {COMMA}% load
+STR_DISPATCH_REASON_CANNOT_CARRY                                :Dispatch: idle - this train can't carry {STRING}
+STR_DISPATCH_REASON_MIXED_CARGO                                 :Dispatch: idle - this train can load other cargoes as well
+STR_DISPATCH_REASON_NO_DEPOT                                    :Dispatch: no pickup is suitable, and no depot can be reached
+STR_DISPATCH_REASON_DELIVERING                                  :Dispatch: on its way to the drop-off
+STR_DISPATCH_REASON_NONE                                        :Dispatch: waiting for a job
+
 # Vehicle view
 STR_VEHICLE_VIEW_CAPTION                                        :{WHITE}{VEHICLE}
 
@@ -4566,6 +4659,7 @@ STR_VEHICLE_VIEW_TRAIN_IGNORE_SIGNAL_TOOLTIP                    :{BLACK}Force tr
 STR_VEHICLE_VIEW_TRAIN_REVERSE_TOOLTIP                          :{BLACK}Reverse direction of train
 STR_VEHICLE_VIEW_ROAD_VEHICLE_REVERSE_TOOLTIP                   :{BLACK}Force vehicle to turn around
 STR_VEHICLE_VIEW_ORDER_LOCATION_TOOLTIP                         :{BLACK}Centre main view on order destination. Ctrl+Click to open a new viewport on the order destination's location
+STR_VEHICLE_VIEW_DISPATCH_TOOLTIP                               :{BLACK}Last decision of the dispatcher for this train. Click to open its dispatch pool
 
 ###length VEHICLE_TYPES
 STR_VEHICLE_VIEW_TRAIN_REFIT_TOOLTIP                            :{BLACK}Refit train to carry a different cargo type

@@ -18,6 +18,7 @@
 #include "vehicle_func.h"
 #include "autoreplace_gui.h"
 #include "company_func.h"
+#include "dispatch_gui.h"
 #include "dropdown_func.h"
 #include "tilehighlight_func.h"
 #include "vehicle_gui_base.h"
@@ -65,6 +66,9 @@ static constexpr std::initializer_list<NWidgetPart> _nested_group_widgets = {
 						SetToolTip(STR_GROUP_RENAME_TOOLTIP),
 				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_LIVERY_GROUP),
 						SetToolTip(STR_GROUP_LIVERY_TOOLTIP),
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_GL_DISPATCH_SEL),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_DISPATCH), SetFill(0, 1), SetStringTip(STR_GROUP_DISPATCH, STR_GROUP_DISPATCH_TOOLTIP),
+				EndContainer(),
 				NWidget(WWT_PANEL, Colours::Grey), SetFill(1, 0), EndContainer(),
 				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_REPLACE_PROTECTION),
 						SetToolTip(STR_GROUP_REPLACE_PROTECTION_TOOLTIP),
@@ -442,6 +446,8 @@ public:
 		this->GetWidget<NWidgetCore>(WID_GL_LIVERY_GROUP)->SetSprite(SPR_GROUP_LIVERY_TRAIN + to_underlying(this->vli.vtype));
 		this->GetWidget<NWidgetCore>(WID_GL_REPLACE_PROTECTION)->SetSprite(SPR_GROUP_REPLACE_OFF_TRAIN + to_underlying(this->vli.vtype));
 
+		this->GetWidget<NWidgetStacked>(WID_GL_DISPATCH_SEL)->SetDisplayedPlane(this->vli.vtype == VehicleType::Train ? 0 : SZSP_NONE);
+
 		this->FinishInitNested(window_number);
 		this->owner = vli.company;
 
@@ -610,6 +616,7 @@ public:
 				WID_GL_DELETE_GROUP,
 				WID_GL_RENAME_GROUP,
 				WID_GL_LIVERY_GROUP,
+				WID_GL_DISPATCH,
 				WID_GL_REPLACE_PROTECTION);
 
 		/* Disable remaining buttons for non-local companies
@@ -888,6 +895,10 @@ public:
 
 			case WID_GL_LIVERY_GROUP: // Set group livery
 				ShowCompanyLiveryWindow(this->owner, this->vli.ToGroupID());
+				break;
+
+			case WID_GL_DISPATCH: // Show the dispatch pool of the group
+				ShowDispatchPoolWindow(this->vli.ToGroupID());
 				break;
 
 			case WID_GL_AVAILABLE_VEHICLES:
