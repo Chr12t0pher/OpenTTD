@@ -30,6 +30,7 @@
 #include "timer/timer.h"
 #include "timer/timer_window.h"
 #include "smallmap_gui.h"
+#include "speed_heatmap.h"
 #include "core/enum_type.hpp"
 
 #include "widgets/smallmap_widget.h"
@@ -50,7 +51,7 @@ struct LegendAndColour {
 	PixelColour colour{}; ///< Colour of the item on the map.
 	IndustryType industry_type = IT_INVALID; ///< Type of industry. Only valid for industry entries.
 	CargoType cargo_type = INVALID_CARGO; ///< Type of cargo. Only valid for cargo entries.
-	uint8_t height = 0; ///< Height in tiles. Only valid for height legend entries.
+	uint8_t height = 0; ///< Height in tiles for height legend entries, or colour band for train speed legend entries.
 	CompanyID company = CompanyID::Invalid(); ///< Company to display. Only valid for company entries of the owner legend.
 	bool show_on_map = true; ///< For filtering industries, if \c true, industry is shown on the map in colour.
 	bool end = false; ///< This is the end of the list.
@@ -128,6 +129,22 @@ static const LegendAndColour _legend_vegetation[] = {
 	{.legend = STR_SMALLMAP_LEGENDA_BUILDINGS_INDUSTRIES, .colour = PC_DARK_RED},
 	{.end = true},
 };
+
+/** Legend entries for the train speed view. The colours depend on the settings, so are determined when drawing. */
+static const LegendAndColour _legend_train_speed[] = {
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 0},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 1},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 2},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 3},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 4},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 5, .col_break = true},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 6},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 7},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 8},
+	{.legend = STR_SMALLMAP_LEGENDA_TRAIN_SPEED, .height = 9},
+	{.end = true},
+};
+static_assert(std::size(_legend_train_speed) == SPEED_HEATMAP_BANDS + 1);
 
 static LegendAndColour _legend_land_owners[NUM_NO_COMPANY_ENTRIES + MAX_COMPANIES + 1] = {
 	{.legend = STR_SMALLMAP_LEGENDA_WATER, .colour = PC_WATER},
@@ -221,6 +238,17 @@ void BuildLinkStatsLegend()
 	_legend_linkstats[i].end = true;
 }
 
+/**
+ * Get the legend text for a colour band of the train speed view.
+ * @param band The band.
+ * @return The range of percentages covered by the band.
+ */
+static std::string GetTrainSpeedLegend(uint band)
+{
+	constexpr uint STEP = 100 / SPEED_HEATMAP_BANDS;
+	return GetString(STR_SMALLMAP_LEGENDA_TRAIN_SPEED, band * STEP, band + 1 == SPEED_HEATMAP_BANDS ? 100 : (band + 1) * STEP - 1);
+}
+
 /** Types of legends in the #WID_SM_LEGEND widget. */
 enum class SmallMapType : uint8_t {
 	Contour, ///< Contour legend.
@@ -230,6 +258,7 @@ enum class SmallMapType : uint8_t {
 	Routes, ///< Routes legend.
 	Vegetation, ///< Vegetation legend.
 	Owners, ///< Owners legend.
+	TrainSpeed, ///< Train speed legend.
 	End, ///< End marker.
 };
 
@@ -242,6 +271,7 @@ static const EnumIndexArray<std::span<const LegendAndColour>, SmallMapType, Smal
 	_legend_routes,
 	_legend_vegetation,
 	_legend_land_owners,
+	_legend_train_speed,
 };
 
 #define MKCOLOUR(x)         TO_LE32(x)
@@ -536,6 +566,22 @@ static inline uint32_t GetSmallMapRoutesPixels(TileIndex tile, TileType t)
 static inline uint32_t GetSmallMapLinkStatsPixels(TileIndex tile, TileType t)
 {
 	return _smallmap_show_heightmap ? GetSmallMapContoursPixels(tile, t) : GetSmallMapRoutesPixels(tile, t);
+}
+
+/**
+ * Return the colour a tile would be displayed with in the small map in mode "Train speed".
+ *
+ * @param tile The tile of which we would like to get the colour.
+ * @param t    Effective tile type of the tile (see #SmallMapWindow::GetTileColours).
+ * @return The colour of tile in the small map in mode "Train speed"
+ */
+static inline uint32_t GetSmallMapTrainSpeedPixels(TileIndex tile, TileType t)
+{
+	if (t != TileType::Void) {
+		std::optional<PixelColour> colour = GetVisibleSpeedHeatmapColour(tile);
+		if (colour.has_value()) return MKCOLOUR_XXXX((*colour));
+	}
+	return GetSmallMapContoursPixels(tile, t);
 }
 
 /** Lookup table of minimap colours to use for each ClearGround type. */
@@ -1399,6 +1445,9 @@ protected:
 			case SmallMapType::Owners:
 				return GetSmallMapOwnerPixels(tile, et, IncludeHeightmap::IfEnabled);
 
+			case SmallMapType::TrainSpeed:
+				return GetSmallMapTrainSpeedPixels(tile, et);
+
 			default: NOT_REACHED();
 		}
 	}
@@ -1569,6 +1618,8 @@ public:
 					height++;
 					if (i == SmallMapType::Contour) {
 						str = GetString(tbl.legend, tbl.height * TILE_HEIGHT_STEP);
+					} else if (i == SmallMapType::TrainSpeed) {
+						str = GetTrainSpeedLegend(tbl.height);
 					} else {
 						str = GetString(tbl.legend);
 					}
@@ -1688,6 +1739,9 @@ public:
 							GfxFillRect(icon, PC_BLACK);
 							if (this->map_type == SmallMapType::Contour) {
 								DrawString(text, GetString(tbl.legend, tbl.height * TILE_HEIGHT_STEP));
+							} else if (this->map_type == SmallMapType::TrainSpeed) {
+								legend_colour = GetSpeedHeatmapBandColour(tbl.height);
+								DrawString(text, GetTrainSpeedLegend(tbl.height));
 							} else {
 								DrawString(text, tbl.legend);
 							}
@@ -1734,6 +1788,7 @@ public:
 			case WID_SM_ROUTES:     // Show transport routes
 			case WID_SM_VEGETATION: // Show vegetation
 			case WID_SM_OWNERS:     // Show land owners
+			case WID_SM_TRAIN_SPEED: // Show train speed
 				this->SwitchMapType(static_cast<SmallMapType>(widget - WID_SM_CONTOUR));
 				SndClickBeep();
 				break;
@@ -1921,7 +1976,7 @@ class NWidgetSmallmapButtons : public NWidgetContainer {
 		{WID_SM_CENTERMAP, WWT_PUSHIMGBTN, SPR_IMG_SMALLMAP, STR_SMALLMAP_CENTER_TOOLTIP},
 		{WID_SM_TOGGLETOWNNAME, WWT_IMGBTN, SPR_IMG_TOWN, STR_SMALLMAP_TOOLTIP_TOGGLE_TOWN_NAMES_ON_OFF},
 		{INVALID_WIDGET, WWT_PANEL, SPR_EMPTY, STR_NULL}, // Resizable spacer between top and bottom halves.
-		{WID_SM_BLANK, WWT_IMGBTN, SPR_EMPTY, STR_NULL}, // Optional spacer in 2-column layout only.
+		{WID_SM_TRAIN_SPEED, WWT_IMGBTN, SPR_IMG_TRAINLIST, STR_SMALLMAP_TOOLTIP_SHOW_TRAIN_SPEED_ON_MAP},
 		{WID_SM_LINKSTATS, WWT_IMGBTN, SPR_IMG_CARGOFLOW, STR_SMALLMAP_TOOLTIP_SHOW_LINK_STATS_ON_MAP},
 		{WID_SM_ROUTES, WWT_IMGBTN, SPR_IMG_SHOW_ROUTES, STR_SMALLMAP_TOOLTIP_SHOW_TRANSPORT_ROUTES_ON},
 		{WID_SM_VEGETATION, WWT_IMGBTN, SPR_IMG_PLANTTREES, STR_SMALLMAP_TOOLTIP_SHOW_VEGETATION_ON_MAP},
@@ -1963,7 +2018,7 @@ public:
 			this->button.width = std::max(this->button.width, child_wid->smallest_y + child_wid->padding.Vertical());
 			this->button.height = std::max(this->button.height, child_wid->smallest_x + child_wid->padding.Horizontal());
 			WidgetID index = child_wid->GetIndex();
-			if (index != INVALID_WIDGET && index != WID_SM_BLANK) ++this->num_buttons;
+			if (index != INVALID_WIDGET) ++this->num_buttons;
 		}
 
 		this->smallest_x = this->button.width * 2;
@@ -1999,9 +2054,6 @@ public:
 				uint height = given_height - child_y - (remaining * this->button.height);
 				child->AssignSizePosition(sizing, x, y + child_y, given_width, height, rtl);
 				child_y += height;
-			} else if (given_width == this->button.width && child->GetIndex() == WID_SM_BLANK) {
-				/* Blank button only appears in 2-column layout. */
-				child->AssignSizePosition(sizing, x + child_x, y + child_y, 0, 0, rtl);
 			} else {
 				child->AssignSizePosition(sizing, x + child_x, y + child_y, child->smallest_x, child->smallest_y, rtl);
 				child_x += child->current_x;

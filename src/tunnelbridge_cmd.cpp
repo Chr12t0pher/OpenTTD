@@ -40,6 +40,8 @@
 #include "landscape_cmd.h"
 #include "terraform_cmd.h"
 
+#include "speed_heatmap.h"
+
 #include "table/strings.h"
 #include "table/bridge_land.h"
 
@@ -1522,6 +1524,16 @@ static void DrawTile_TunnelBridge(TileInfo *ti)
 				}
 			}
 
+			if (IsSpeedHeatmapShown()) {
+				if (std::optional<PixelColour> colour = GetVisibleSpeedHeatmapColour(ti->tile); colour.has_value()) {
+					if (HasBridgeFlatRamp(ti->tileh, DiagDirToAxis(tunnelbridge_direction))) {
+						AddBridgeSpeedHeatmapTint(ti->x, ti->y, ti->z + TILE_HEIGHT, SLOPE_FLAT, *colour);
+					} else {
+						AddBridgeSpeedHeatmapTint(ti->x, ti->y, ti->z, InclinedSlope(tunnelbridge_direction), *colour);
+					}
+				}
+			}
+
 			EndSpriteCombine();
 			if (HasRailCatenaryDrawn(GetRailType(ti->tile))) {
 				DrawRailCatenary(ti);
@@ -1685,6 +1697,11 @@ void DrawBridgeMiddle(const TileInfo *ti, BridgePillarFlags blocked_pillars)
 			} else {
 				AddSortableSpriteToDraw(axis == Axis::X ? rti->base_sprites.single_x : rti->base_sprites.single_y, PALETTE_CRASH, ti->x, ti->y, bridge_z, {{}, {TILE_SIZE, TILE_SIZE, 0}, {}}, IsTransparencySet(TransparencyOption::Bridges));
 			}
+		}
+
+		if (IsSpeedHeatmapShown() && !IsInvisibilitySet(TransparencyOption::Bridges)) {
+			std::optional<PixelColour> colour = GetVisibleBridgeSpeedHeatmapColour(rampsouth);
+			if (colour.has_value()) AddBridgeSpeedHeatmapTint(x, y, bridge_z, SLOPE_FLAT, *colour);
 		}
 
 		EndSpriteCombine();

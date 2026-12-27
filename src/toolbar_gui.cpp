@@ -42,6 +42,7 @@
 #include "script/script_gui.h"
 #include "tilehighlight_func.h"
 #include "smallmap_gui.h"
+#include "speed_heatmap.h"
 #include "graph_gui.h"
 #include "textbuf_gui.h"
 #include "linkgraph/linkgraph_gui.h"
@@ -432,6 +433,7 @@ enum class MapMenuEntries : uint8_t {
 	ShowSmallMap = 0, ///< Open small map window.
 	ShowExtraViewport, ///< Open new extra viewport window.
 	ShowLinkGraph, ///< Open cargo flow legend window.
+	ShowSpeedHeatmap, ///< Open train speed heatmap window.
 	ShowSignList, ///< Open sign list window.
 	ShowTownDirectory, ///< Open window with list of towns.
 	ShowIndustryDirectory, ///< Open window with list of industries.
@@ -443,6 +445,7 @@ static CallBackFunction ToolbarMapClick(Window *w)
 	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_MAP_OF_WORLD, MapMenuEntries::ShowSmallMap));
 	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_EXTRA_VIEWPORT, MapMenuEntries::ShowExtraViewport));
 	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_LINGRAPH_LEGEND, MapMenuEntries::ShowLinkGraph));
+	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_SPEED_HEATMAP, MapMenuEntries::ShowSpeedHeatmap));
 	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_SIGN_LIST, MapMenuEntries::ShowSignList));
 	PopupMainToolbarMenu(w, WID_TN_SMALL_MAP, std::move(list), 0);
 	return CallBackFunction::None;
@@ -472,6 +475,7 @@ static CallBackFunction MenuClickMap(int index)
 		case MapMenuEntries::ShowSmallMap: ShowSmallMap(); break;
 		case MapMenuEntries::ShowExtraViewport: ShowExtraViewportWindow(); break;
 		case MapMenuEntries::ShowLinkGraph: ShowLinkGraphLegend(); break;
+		case MapMenuEntries::ShowSpeedHeatmap: ShowSpeedHeatmapWindow(); break;
 		case MapMenuEntries::ShowSignList: ShowSignList(); break;
 		case MapMenuEntries::ShowTownDirectory: ShowTownDirectory(); break;
 		case MapMenuEntries::ShowIndustryDirectory: ShowIndustryDirectory(); break;

@@ -41,6 +41,7 @@ add_files(
     saveload_type.h
     settings_sl.cpp
     signs_sl.cpp
+    speed_heatmap_sl.cpp
     station_sl.cpp
     storage_sl.cpp
     strings_sl.cpp

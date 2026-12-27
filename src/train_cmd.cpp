@@ -4229,7 +4229,10 @@ bool Train::Tick()
 
 		if (!TrainLocoHandler(this, false)) return false;
 
-		return TrainLocoHandler(this, true);
+		if (!TrainLocoHandler(this, true)) return false;
+
+		RecordTrainSpeed(this);
+		return true;
 	} else if (this->IsFreeWagon() && this->vehstatus.Test(VehState::Crashed)) {
 		/* Delete flooded standalone wagon chain */
 		if (++this->crash_anim_pos >= 4400) {

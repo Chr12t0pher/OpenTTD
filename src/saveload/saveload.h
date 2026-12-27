@@ -425,6 +425,7 @@ enum class SaveLoadVersion : uint16_t {
 	DoubleEndedShips, ///< Saveload version: 368, GitHub pull request: 16002\n Double-ended (NewGRF-only) ships can reverse without turning.
 	EngineRenewsOwnership, ///< Saveload version: 369, GitHub pull request: 16186\n Engine renews are now owned by company or group instead of a pool.
 	DispatchPools, ///< Saveload version: 370, private fork only\n Dispatch pools for trains.
+	SpeedHeatmap, ///< Saveload version: 371, private fork only\n Heatmap of the speed of trains.
 
 	MaxVersion, ///< Highest possible saveload version.
 };

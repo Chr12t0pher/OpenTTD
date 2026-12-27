@@ -13,6 +13,7 @@ add_test_files(
     mock_spritecache.h
     overflowsafe_type.cpp
     rail_layout.cpp
+    speed_heatmap.cpp
     string_builder.cpp
     string_consumer.cpp
     string_inplace.cpp

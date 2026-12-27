@@ -127,6 +127,12 @@ enum class WindowClass : uint16_t {
 	SmallMap,
 
 	/**
+	 * Speed heatmap; %Window numbers:
+	 *   - 0 = #SpeedHeatmapWidgets
+	 */
+	SpeedHeatmap,
+
+	/**
 	 * Error message; %Window numbers:
 	 *   - 0 = #ErrorMessageWidgets
 	 */

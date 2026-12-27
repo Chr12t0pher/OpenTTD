@@ -33,6 +33,8 @@
 #include "rail_cmd.h"
 #include "landscape_cmd.h"
 
+#include "speed_heatmap.h"
+
 #include "table/strings.h"
 #include "table/railtypes.h"
 #include "table/track_land.h"
@@ -654,6 +656,7 @@ CommandCost CmdRemoveSingleRail(DoCommandFlags flags, TileIndex tile, Track trac
 				Company::Get(owner)->infrastructure.rail[GetRailType(tile)] -= LEVELCROSSING_TRACKBIT_FACTOR;
 				DirtyCompanyInfrastructureWindows(owner);
 				MakeRoadNormal(tile, GetCrossingRoadBits(tile), GetRoadTypeRoad(tile), GetRoadTypeTram(tile), GetTownIndex(tile), GetRoadOwner(tile, RoadTramType::Road), GetRoadOwner(tile, RoadTramType::Tram));
+				ClearSpeedHeatmapTile(tile);
 				DeleteNewGRFInspectWindow(GrfSpecFeature::RailTypes, tile.base());
 			}
 			break;

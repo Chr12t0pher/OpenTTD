@@ -475,6 +475,9 @@ add_files(
     soundloader_wav.cpp
     soundresampler_type.h
     source_type.h
+    speed_heatmap.cpp
+    speed_heatmap.h
+    speed_heatmap_gui.cpp
     sprite.cpp
     sprite.h
     spritecache.cpp

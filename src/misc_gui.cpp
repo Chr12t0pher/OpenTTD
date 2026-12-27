@@ -36,6 +36,7 @@
 #include "timer/timer.h"
 #include "timer/timer_window.h"
 #include "pathfinder/water_regions.h"
+#include "speed_heatmap.h"
 
 #include "widgets/misc_widget.h"
 
@@ -229,6 +230,11 @@ public:
 		/* Rail speed limit */
 		if (td.rail_speed != 0) {
 			this->landinfo_data.push_back(GetString(STR_LANG_AREA_INFORMATION_RAIL_SPEED_LIMIT, PackVelocity(td.rail_speed, VehicleType::Train)));
+		}
+
+		/* Average speed of trains */
+		if (GetVisibleSpeedHeatmapColour(tile).has_value()) {
+			this->landinfo_data.push_back(GetString(STR_LAND_AREA_INFORMATION_TRAIN_SPEED, *GetSpeedHeatmapPercentage(tile)));
 		}
 
 		/* Road type name */

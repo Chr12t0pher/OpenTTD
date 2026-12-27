@@ -11,6 +11,7 @@
 #define TRAIN_H
 
 #include "dispatch_type.h"
+#include "speed_heatmap.h"
 #include "core/enum_type.hpp"
 
 #include "newgrf_engine.h"
@@ -111,6 +112,7 @@ struct Train final : public GroundVehicle<Train, VehicleType::Train> {
 
 	TrackBits track{}; ///< On which track the train currently is.
 	DispatchJob dispatch{}; ///< Job given by a dispatch pool.
+	SpeedHeatmapSample speed_sample{}; ///< NOSAVE: Speed readings for the heatmap on the current tile.
 
 	TrainForceProceeding force_proceed{}; ///< How the train should behave when it encounters next obstacle.
 

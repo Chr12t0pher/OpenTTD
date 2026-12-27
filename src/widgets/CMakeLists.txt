@@ -49,6 +49,7 @@ add_files(
     settings_widget.h
     sign_widget.h
     smallmap_widget.h
+    speed_heatmap_widget.h
     station_widget.h
     statusbar_widget.h
     story_widget.h

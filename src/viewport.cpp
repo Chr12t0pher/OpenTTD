@@ -65,6 +65,7 @@
 #include "landscape.h"
 #include "viewport_func.h"
 #include "track_planner.h"
+#include "speed_heatmap.h"
 #include "station_base.h"
 #include "station_func.h"
 #include "waypoint_base.h"
@@ -124,12 +125,19 @@ struct StringSpriteToDraw {
 	int32_t y;
 };
 
+/** Part of a tile to tint with a colour. */
+struct TileTintToDraw {
+	std::array<Point, 4> corners; ///< Corners in viewport coordinates. For triangles the last two are the same.
+	PixelColour colour; ///< Colour of the tint.
+};
+
 struct TileSpriteToDraw {
 	SpriteID image;
 	PaletteID pal;
 	const SubSprite *sub;           ///< only draw a rectangular part of the sprite
 	int32_t x;                        ///< screen X coordinate of sprite
 	int32_t y;                        ///< screen Y coordinate of sprite
+	int tint = -1; ///< Index of the tint to draw instead of the sprite, or -1.
 };
 
 struct ChildScreenSpriteToDraw {
@@ -140,6 +148,7 @@ struct ChildScreenSpriteToDraw {
 	int32_t y;
 	bool relative;
 	int next;                       ///< next child to draw (-1 at the end)
+	int tint = -1; ///< Index of the tint to draw instead of the sprite, or -1.
 };
 
 /** Enumeration of multi-part foundations */
@@ -174,6 +183,7 @@ struct ViewportDrawer {
 
 	StringSpriteToDrawVector string_sprites_to_draw;
 	TileSpriteToDrawVector tile_sprites_to_draw;
+	std::vector<TileTintToDraw> tile_tints_to_draw; ///< Tints, referred to by tile sprites and child sprites.
 	ParentSpriteToDrawVector parent_sprites_to_draw;
 	ParentSpriteToSortVector parent_sprites_to_sort; ///< Parent sprite pointer array used for sorting
 	ChildScreenSpriteToDrawVector child_screen_sprites_to_draw;
@@ -1135,11 +1145,112 @@ static void DrawPlannedTrack(const TileInfo *ti)
 }
 
 /**
+ * Queue a tint over a part of a tile, above its track but below everything standing on it.
+ * @param corners The corners of the part in viewport coordinates.
+ * @param colour The colour of the tint.
+ * @param foundation_part Foundation part the tint belongs to.
+ */
+static void AddTileTint(const std::array<Point, 4> &corners, PixelColour colour, FoundationPart foundation_part)
+{
+	int index = static_cast<int>(_vd.tile_tints_to_draw.size());
+	_vd.tile_tints_to_draw.emplace_back(corners, colour);
+
+	if (_vd.foundation[foundation_part] == -1) {
+		AddTileSpriteToDraw(SPR_EMPTY_BOUNDING_BOX, PAL_NONE, 0, 0, 0);
+		_vd.tile_sprites_to_draw.back().tint = index;
+	} else {
+		AddChildSpriteToFoundation(SPR_EMPTY_BOUNDING_BOX, PAL_NONE, nullptr, foundation_part, 0, 0);
+		_vd.child_screen_sprites_to_draw.back().tint = index;
+	}
+}
+
+/**
+ * Get the position of a corner of a tile.
+ * @param x World X coordinate of the tile.
+ * @param y World Y coordinate of the tile.
+ * @param z World Z coordinate of the base of the tile.
+ * @param slope Slope of the surface.
+ * @param corner The corner.
+ * @return Position in viewport coordinates.
+ */
+static Point GetTileCornerPosition(int x, int y, int z, Slope slope, Corner corner)
+{
+	if (corner == Corner::S || corner == Corner::W) x += TILE_SIZE;
+	if (corner == Corner::S || corner == Corner::E) y += TILE_SIZE;
+	return RemapCoords(x, y, z + GetSlopePixelZInCorner(slope, corner));
+}
+
+/**
+ * Tint the deck of a bridge with a colour of the train speed heatmap.
+ * To be called directly after adding the sprites of the deck.
+ * @param x World X coordinate of the tile.
+ * @param y World Y coordinate of the tile.
+ * @param z World Z coordinate of the base of the deck.
+ * @param slope Slope of the deck.
+ * @param colour The colour of the tint.
+ */
+void AddBridgeSpeedHeatmapTint(int x, int y, int z, Slope slope, PixelColour colour)
+{
+	/* The deck is outside the drawn area. */
+	if (_vd.last_child == LAST_CHILD_NONE) return;
+
+	int index = static_cast<int>(_vd.tile_tints_to_draw.size());
+	_vd.tile_tints_to_draw.push_back({{
+		GetTileCornerPosition(x, y, z, slope, Corner::N),
+		GetTileCornerPosition(x, y, z, slope, Corner::E),
+		GetTileCornerPosition(x, y, z, slope, Corner::S),
+		GetTileCornerPosition(x, y, z, slope, Corner::W),
+	}, colour});
+	AddChildSpriteScreen(SPR_EMPTY_BOUNDING_BOX, PAL_NONE, 0, 0);
+	_vd.child_screen_sprites_to_draw.back().tint = index;
+}
+
+/**
+ * Tint a tile with the colour of the train speed heatmap.
+ * @param *ti TileInfo Tile that is being drawn
+ */
+static void DrawSpeedHeatmap(const TileInfo *ti)
+{
+	if (!IsSpeedHeatmapShown()) return;
+
+	/* The deck of a bridge covers the ground, so is tinted itself. */
+	if (IsBridgeTile(ti->tile)) return;
+
+	std::optional<PixelColour> colour = GetVisibleSpeedHeatmapColour(ti->tile);
+	if (!colour.has_value()) return;
+
+	auto get_corner = [ti](Corner corner, Slope slope) { return GetTileCornerPosition(ti->x, ti->y, ti->z, slope, corner); };
+
+	if (!IsHalftileSlope(ti->tileh)) {
+		AddTileTint({get_corner(Corner::N, ti->tileh), get_corner(Corner::E, ti->tileh), get_corner(Corner::S, ti->tileh), get_corner(Corner::W, ti->tileh)}, *colour, FoundationPart::Normal);
+		return;
+	}
+
+	/* The two halves are at different heights, and may be on different foundations. */
+	Corner upper = GetHalftileSlopeCorner(ti->tileh);
+	Corner lower = OppositeCorner(upper);
+	bool north_south = upper == Corner::N || upper == Corner::S;
+	Corner side1 = north_south ? Corner::E : Corner::N;
+	Corner side2 = north_south ? Corner::W : Corner::S;
+
+	Slope lower_slope = RemoveHalftileSlope(ti->tileh);
+	Point end = get_corner(side2, lower_slope);
+	AddTileTint({get_corner(lower, lower_slope), get_corner(side1, lower_slope), end, end}, *colour, FoundationPart::Normal);
+
+	/* The upper half is flat, one level above the base of the tile. */
+	Slope upper_slope = SlopeWithThreeCornersRaised(lower);
+	end = get_corner(side2, upper_slope);
+	AddTileTint({get_corner(upper, upper_slope), get_corner(side1, upper_slope), end, end}, *colour, FoundationPart::Halftile);
+}
+
+/**
  * Checks if the specified tile is selected and if so draws selection using correct selectionstyle.
  * @param *ti TileInfo Tile that is being drawn
  */
 static void DrawTileSelection(const TileInfo *ti)
 {
+	DrawSpeedHeatmap(ti);
+
 	/* Highlight tiles inside local authority of selected towns. */
 	HighlightTownLocalAuthorityTiles(ti);
 
@@ -1608,10 +1719,37 @@ void ViewportSign::MarkDirty(ZoomLevel maxzoom) const
 	}
 }
 
+/**
+ * Draw a tint over a part of a tile.
+ * @param tint The tint to draw.
+ */
+static void ViewportDrawTileTint(const TileTintToDraw &tint)
+{
+	/* Polygons can only be drawn in screen pixels. */
+	const ZoomLevel zoom = _cur_dpi->zoom;
+	DrawPixelInfo dp = *_cur_dpi;
+	dp.zoom = ZoomLevel::Min;
+	dp.left = UnScaleByZoom(dp.left, zoom);
+	dp.top = UnScaleByZoom(dp.top, zoom);
+	dp.width = UnScaleByZoom(dp.width, zoom);
+	dp.height = UnScaleByZoom(dp.height, zoom);
+	AutoRestoreBackup dpi_backup(_cur_dpi, &dp);
+
+	std::array<Point, 4> shape;
+	for (size_t i = 0; i < shape.size(); ++i) {
+		shape[i] = {UnScaleByZoom(tint.corners[i].x, zoom), UnScaleByZoom(tint.corners[i].y, zoom)};
+	}
+	GfxFillPolygon(shape, tint.colour, FillRectMode::Checker);
+}
+
 static void ViewportDrawTileSprites(const TileSpriteToDrawVector *tstdv)
 {
 	for (const TileSpriteToDraw &ts : *tstdv) {
-		DrawSpriteViewport(ts.image, ts.pal, ts.x, ts.y, ts.sub);
+		if (ts.tint >= 0) {
+			ViewportDrawTileTint(_vd.tile_tints_to_draw[ts.tint]);
+		} else {
+			DrawSpriteViewport(ts.image, ts.pal, ts.x, ts.y, ts.sub);
+		}
 	}
 }
 
@@ -1748,7 +1886,9 @@ static void ViewportDrawParentSprites(const ParentSpriteToSortVector *psd, const
 		while (child_idx >= 0) {
 			const ChildScreenSpriteToDraw *cs = &(*csstdv)[child_idx];
 			child_idx = cs->next;
-			if (cs->relative) {
+			if (cs->tint >= 0) {
+				ViewportDrawTileTint(_vd.tile_tints_to_draw[cs->tint]);
+			} else if (cs->relative) {
 				DrawSpriteViewport(cs->image, cs->pal, ps->left + cs->x, ps->top + cs->y, cs->sub);
 			} else {
 				DrawSpriteViewport(cs->image, cs->pal, ps->x + cs->x, ps->y + cs->y, cs->sub);
@@ -1896,6 +2036,7 @@ void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom
 
 	_vd.string_sprites_to_draw.clear();
 	_vd.tile_sprites_to_draw.clear();
+	_vd.tile_tints_to_draw.clear();
 	_vd.parent_sprites_to_draw.clear();
 	_vd.parent_sprites_to_sort.clear();
 	_vd.child_screen_sprites_to_draw.clear();

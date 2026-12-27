@@ -41,6 +41,7 @@
 #include "terraform_cmd.h"
 #include "station_func.h"
 #include "pathfinder/water_regions.h"
+#include "speed_heatmap.h"
 #include "pathfinder/yapf/yapf_river_builder.h"
 
 #include "table/strings.h"
@@ -549,6 +550,7 @@ void DoClearSquare(TileIndex tile)
 
 	bool remove = IsDockingTile(tile);
 	MakeClear(tile, ClearGround::Grass, _generating_world ? 3 : 0);
+	ClearSpeedHeatmapTile(tile);
 	MarkTileDirtyByTile(tile);
 	if (remove) RemoveDockingTile(tile);
 
