@@ -19,6 +19,7 @@
 #include "../autoreplace_cmd.h"
 #include "../company_cmd.h"
 #include "../depot_cmd.h"
+#include "../dispatch_cmd.h"
 #include "../dock_cmd.h"
 #include "../economy_cmd.h"
 #include "../engine_cmd.h"
@@ -33,6 +34,7 @@
 #include "../object_cmd.h"
 #include "../order_cmd.h"
 #include "../rail_cmd.h"
+#include "../rail_layout_cmd.h"
 #include "../road_cmd.h"
 #include "../roadveh_cmd.h"
 #include "../settings_cmd.h"
@@ -86,6 +88,7 @@ static constexpr auto _callback_tuple = std::make_tuple(
 	&CcAddVehicleNewGroup,
 	&CcMoveStationName,
 	&CcMoveWaypointName,
+	&CcBuildRailLayout,
 	&CcTrackPlanner
 );
 

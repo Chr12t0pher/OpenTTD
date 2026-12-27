@@ -39,6 +39,10 @@
 #include "newgrf.h"
 #include "newgrf_profiling.h"
 #include "console_func.h"
+#include "dispatch_base.h"
+#include "dispatch_cmd.h"
+#include "dispatch_func.h"
+#include "train.h"
 #include "engine_base.h"
 #include "road.h"
 #include "rail.h"
@@ -2982,6 +2986,96 @@ static bool ConDumpInfo(std::span<std::string_view> argv)
 	return false;
 }
 
+/** List the dispatch pools of the game. */
+static void ConDispatchList()
+{
+	static constexpr std::string_view phases[] = {"none", "idle", "to pickup", "loading", "to drop-off"};
+	for (const DispatchPool *pool : DispatchPool::Iterate()) {
+		IConsolePrint(CC_DEFAULT, "Pool {}: group {}, cargo {}, drop-off {}, {}, {} trains", pool->index, pool->group, pool->cargo, pool->dropoff, pool->enabled ? "on" : "off", pool->members.size());
+		const std::vector<DispatchPickupStatus> status = GetDispatchPickupStatus(*pool);
+		for (size_t i = 0; i < status.size(); i++) {
+			const DispatchPickup &pickup = pool->pickups[i];
+			IConsolePrint(CC_DEFAULT, "  Pickup {}: waiting {}, claimed {}, assigned {}, age {} days{}", pickup.station, status[i].waiting, status[i].claimed, status[i].assigned,
+					(TimerGameTick::counter - pickup.last_service_tick) / Ticks::DAY_TICKS, status[i].unreachable ? ", unreachable" : "");
+		}
+		for (VehicleID id : pool->members) {
+			const Train *v = Train::Get(id);
+			const DispatchJob &job = v->dispatch;
+			IConsolePrint(CC_DEFAULT, "  Train {}: {}, pickup {}, reason {}, unclaimed {}{}{}{}{}", v->unitnumber, phases[to_underlying(job.phase)], job.pickup, to_underlying(job.reason), job.reason_unclaimed,
+					job.standby ? ", standby" : "", job.halted ? ", halted" : "", job.hold ? ", hold" : "", v->vehstatus.Test(VehState::Stopped) ? ", stopped" : "");
+		}
+	}
+}
+
+/** Configure dispatch pools of any company, for debugging. @copydoc IConsoleCmdProc */
+static bool ConDispatch(std::span<std::string_view> argv)
+{
+	if (argv.empty()) {
+		IConsolePrint(CC_HELP, "Debug dispatch pools. Usage: 'dispatch list', 'dispatch create <group>', or 'dispatch <action> <pool> [<values>]'.");
+		IConsolePrint(CC_HELP, "Actions: delete, on, off, cargo <cargo>, dropoff <station>, depot <depot>, add <station>, remove <station>, pickup <station> <priority> <max trains>, set <setting> <value>.");
+		return true;
+	}
+
+	if (argv.size() < 2) return false;
+	const std::string_view action = argv[1];
+	if (action == "list") {
+		ConDispatchList();
+		return true;
+	}
+
+	std::vector<uint16_t> args;
+	for (std::string_view arg : argv.subspan(2)) {
+		auto value = ParseInteger<uint16_t>(arg);
+		if (!value.has_value()) return false;
+		args.push_back(*value);
+	}
+	if (args.empty()) return false;
+
+	const DispatchPool *pool = DispatchPool::GetIfValid(args[0]);
+	const Group *group = Group::GetIfValid(action == "create" ? GroupID(args[0]) : pool != nullptr ? pool->group : GroupID::Invalid());
+	if (group == nullptr) {
+		IConsolePrint(CC_ERROR, "No such pool or group.");
+		return true;
+	}
+
+	/* Offline this can act on behalf of any company. */
+	AutoRestoreBackup cur_company(_current_company, group->owner);
+	const DispatchPoolID id(args[0]);
+	static constexpr DoCommandFlags flags = DoCommandFlag::Execute;
+	CommandCost ret = CMD_ERROR;
+	if (action == "create") {
+		ret = ExtractCommandCost(Command<Commands::CreateDispatchPool>::Do(flags, group->index));
+	} else if (action == "delete") {
+		ret = Command<Commands::DeleteDispatchPool>::Do(flags, id);
+	} else if (action == "on" || action == "off") {
+		ret = Command<Commands::SetDispatchPoolEnabled>::Do(flags, id, action == "on");
+	} else if (action == "cargo" && args.size() == 2) {
+		ret = Command<Commands::SetDispatchPoolCargo>::Do(flags, id, static_cast<CargoType>(args[1]));
+	} else if (action == "dropoff" && args.size() == 2) {
+		ret = Command<Commands::SetDispatchPoolDropoff>::Do(flags, id, StationID(args[1]));
+	} else if (action == "depot" && args.size() == 2) {
+		ret = Command<Commands::SetDispatchPoolDepot>::Do(flags, id, DepotID(args[1]));
+	} else if (action == "add" && args.size() == 2) {
+		ret = Command<Commands::AddDispatchPickup>::Do(flags, id, StationID(args[1]));
+	} else if (action == "remove" && args.size() == 2) {
+		ret = Command<Commands::RemoveDispatchPickup>::Do(flags, id, StationID(args[1]));
+	} else if (action == "pickup" && args.size() == 4) {
+		ret = Command<Commands::ModifyDispatchPickup>::Do(flags, id, StationID(args[1]), static_cast<DispatchPriority>(args[2]), args[3]);
+	} else if (action == "set" && args.size() == 3) {
+		ret = Command<Commands::SetDispatchPoolPolicy>::Do(flags, id, static_cast<DispatchSetting>(args[1]), args[2]);
+	} else {
+		return false;
+	}
+
+	if (ret.Succeeded()) {
+		IConsolePrint(CC_DEFAULT, "Done.");
+	} else {
+		const StringID message = ret.GetErrorMessage();
+		IConsolePrint(CC_ERROR, "Failed: {}", message == INVALID_STRING_ID ? "invalid values" : GetString(message));
+	}
+	return true;
+}
+
 /** Console command registration. */
 void IConsoleStdLibRegister()
 {
@@ -3125,4 +3219,5 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("newgrf_profile",          ConNewGRFProfile,    ConHookNewGRFDeveloperTool);
 
 	IConsole::CmdRegister("dump_info",               ConDumpInfo);
+	IConsole::CmdRegister("dispatch",                ConDispatch,         ConHookNoNetwork);
 }

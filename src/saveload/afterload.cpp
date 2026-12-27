@@ -7,6 +7,7 @@
 
 /** @file afterload.cpp Code updating data after game load. */
 
+#include "../dispatch_func.h"
 #include "../stdafx.h"
 #include "../void_map.h"
 #include "../signs_base.h"
@@ -292,6 +293,7 @@ static void InitializeWindowsAndCaches()
 	RecomputePrices();
 
 	GroupStatistics::UpdateAfterLoad();
+	RebuildDispatchPoolMembers();
 
 	RebuildSubsidisedSourceAndDestinationCache();
 

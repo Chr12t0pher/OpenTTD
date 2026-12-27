@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include <ranges>
 #include "company_base.h"
+#include "dispatch_func.h"
 #include "company_func.h"
 #include "command_func.h"
 #include "industry.h"
@@ -381,6 +382,8 @@ void ChangeOwnershipOfCompanyItems(Owner old_owner, Owner new_owner)
 			}
 		}
 	}
+
+	DeleteDispatchPoolsOfCompany(old_owner);
 
 	{
 		for (Vehicle *v : Vehicle::Iterate()) {
@@ -1845,6 +1848,7 @@ static void LoadUnloadVehicle(Vehicle *front)
 				front->current_order_time >= std::max(front->current_order.GetTimetabledWait() - front->lateness_counter, 0)) {
 			front->vehicle_flags.Set(VehicleFlag::StopLoading);
 		}
+		if (IsDispatchTrainLoading(front) && IsDispatchLoadingTimeUp(front)) front->vehicle_flags.Set(VehicleFlag::StopLoading);
 
 		UpdateLoadUnloadTicks(front, st, new_load_unload_ticks);
 	} else {
@@ -1861,6 +1865,7 @@ static void LoadUnloadVehicle(Vehicle *front)
 			} else if (cargo_not_full.Any()) {
 				finished_loading = false;
 			}
+			if (IsDispatchTrainLoading(front)) finished_loading = IsDispatchLoadingFinished(front, reservation_left.Any());
 
 			/* Refresh next hop stats if we're full loading to make the links
 			 * known to the distribution algorithm and allow cargo to be sent

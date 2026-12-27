@@ -249,6 +249,7 @@ static const std::vector<ChunkHandlerRef> &ChunkHandlers()
 	extern const ChunkHandlerTable _animated_tile_chunk_handlers;
 	extern const ChunkHandlerTable _newgrf_chunk_handlers;
 	extern const ChunkHandlerTable _group_chunk_handlers;
+	extern const ChunkHandlerTable _dispatch_chunk_handlers;
 	extern const ChunkHandlerTable _cargopacket_chunk_handlers;
 	extern const ChunkHandlerTable _autoreplace_chunk_handlers;
 	extern const ChunkHandlerTable _labelmaps_chunk_handlers;
@@ -288,6 +289,7 @@ static const std::vector<ChunkHandlerRef> &ChunkHandlers()
 		_animated_tile_chunk_handlers,
 		_newgrf_chunk_handlers,
 		_group_chunk_handlers,
+		_dispatch_chunk_handlers,
 		_cargopacket_chunk_handlers,
 		_autoreplace_chunk_handlers,
 		_labelmaps_chunk_handlers,

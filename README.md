@@ -10,6 +10,7 @@
     - 1.5) [Add-on content / mods](#15-add-on-content--mods)
     - 1.6) [OpenTTD directories](#16-openttd-directories)
     - 1.7) [Compiling OpenTTD](#17-compiling-openttd)
+    - 1.8) [Dispatch pools (this fork only)](#18-dispatch-pools-this-fork-only)
 - 2.0) [Contact and community](#20-contact-and-community)
     - 2.1) [Multiplayer games](#21-multiplayer-games)
     - 2.2) [Contributing to OpenTTD](#22-contributing-to-openttd)
@@ -129,6 +130,17 @@ For more information, see the [directory structure guide](./docs/directory_struc
 ### 1.7) Compiling OpenTTD
 
 If you want to compile OpenTTD from source, instructions can be found in [COMPILING.md](./COMPILING.md).
+
+### 1.8) Dispatch pools (this fork only)
+
+This fork adds dispatch pools: a group of trains collects one cargo from many pickups, and a dispatcher decides which pickup each train goes to next.
+To set one up, select a group in the train list, click **Dispatch**, choose the cargo and the drop-off, add the pickups by clicking them on the map, and switch it on.
+
+Savegames of this fork use a savegame version (370, `DispatchPools`) that upstream OpenTTD does not know about, and that upstream will give another meaning sooner or later.
+
+- Savegames made by this fork can't be loaded by upstream OpenTTD, and might be misread by later versions of it.
+- When merging a newer upstream version that also uses version 370, `DispatchPools` has to be moved to the end of `SaveLoadVersion`. Savegames made by this fork before that can't be loaded correctly any more.
+- Savegames made by upstream OpenTTD, up to the version this fork is based on, can be loaded. They have no dispatch pools.
 
 ## 2.0) Contact and Community
 

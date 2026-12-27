@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "command_func.h"
+#include "dispatch_func.h"
 #include "company_base.h"
 #include "group.h"
 #include "train.h"
@@ -425,6 +426,8 @@ CommandCost CmdDeleteGroup(DoCommandFlags flags, GroupID group_id)
 	}
 
 	if (flags.Test(DoCommandFlag::Execute)) {
+		DeleteDispatchPoolOfGroup(g->index);
+
 		/* Update backupped orders if needed */
 		OrderBackup::ClearGroup(g->index);
 
@@ -590,6 +593,8 @@ std::tuple<CommandCost, GroupID> CmdAddVehicleGroup(DoCommandFlags flags, GroupI
 	VehicleType vtype = list.front()->type;
 	for (const Vehicle *v : list) {
 		if (v->owner != _current_company || !v->IsPrimaryVehicle()) return { CMD_ERROR, GroupID::Invalid() };
+		CommandCost ret = CheckDispatchGroupChange(v, new_g);
+		if (ret.Failed()) return { ret, GroupID::Invalid() };
 	}
 
 	if (Group::IsValidID(new_g)) {
@@ -609,13 +614,20 @@ std::tuple<CommandCost, GroupID> CmdAddVehicleGroup(DoCommandFlags flags, GroupI
 		for (const Vehicle *vc : list) {
 			/* VehicleList is const but we need to modify the vehicle. */
 			Vehicle *v = Vehicle::Get(vc->index);
+
+			/* A dispatch pool makes a vehicle stop sharing its orders, so look for the others first. */
+			std::vector<Vehicle *> shared;
+			if (add_shared) {
+				for (Vehicle *v2 = v->FirstShared(); v2 != nullptr; v2 = v2->NextShared()) {
+					if (v2 != v) shared.push_back(v2);
+				}
+			}
+
 			AddVehicleToGroup(v, new_g);
 
-			if (add_shared) {
-				/* Add vehicles in the shared order list as well. */
-				for (Vehicle *v2 = v->FirstShared(); v2 != nullptr; v2 = v2->NextShared()) {
-					if (v2->group_id != new_g) AddVehicleToGroup(v2, new_g);
-				}
+			/* Add vehicles in the shared order list as well. */
+			for (Vehicle *v2 : shared) {
+				if (v2->group_id != new_g && CheckDispatchGroupChange(v2, new_g).Succeeded()) AddVehicleToGroup(v2, new_g);
 			}
 
 			SetWindowDirty(WindowClass::VehicleDepot, v->tile);
@@ -798,6 +810,8 @@ void SetTrainGroupID(Train *v, GroupID new_g)
 	/* Update the Replace Vehicle Windows */
 	GroupStatistics::UpdateAutoreplace(v->owner);
 	SetWindowDirty(WindowClass::ReplaceVehicle, VehicleType::Train);
+
+	UpdateDispatchMembership(v);
 }
 
 
@@ -824,6 +838,8 @@ void UpdateTrainGroupID(Train *v)
 	/* Update the Replace Vehicle Windows */
 	GroupStatistics::UpdateAutoreplace(v->owner);
 	SetWindowDirty(WindowClass::ReplaceVehicle, VehicleType::Train);
+
+	UpdateDispatchMembership(v);
 }
 
 /**

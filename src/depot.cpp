@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "depot_base.h"
+#include "dispatch_func.h"
 #include "order_backup.h"
 #include "order_func.h"
 #include "window_func.h"
@@ -36,6 +37,8 @@ Depot::~Depot()
 
 	/* Clear the order backup. */
 	OrderBackup::Reset(this->xy, false);
+
+	DispatchDepotRemoved(this->index);
 
 	/* Clear the depot from all order-lists */
 	RemoveOrderFromAllVehicles(OT_GOTO_DEPOT, this->index);

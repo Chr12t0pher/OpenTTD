@@ -10,6 +10,7 @@ add_files(
     console_widget.h
     date_widget.h
     depot_widget.h
+    dispatch_widget.h
     dock_widget.h
     dropdown_widget.h
     engine_widget.h
@@ -40,6 +41,7 @@ add_files(
     order_widget.h
     osk_widget.h
     picker_widget.h
+    rail_layout_widget.h
     rail_widget.h
     road_widget.h
     screenshot_widget.h

@@ -33,6 +33,8 @@ enum GroupListWidgets : WidgetID {
 	WID_GL_DELETE_GROUP,             ///< Delete group button.
 	WID_GL_RENAME_GROUP,             ///< Rename group button.
 	WID_GL_LIVERY_GROUP,             ///< Group livery button.
+	WID_GL_DISPATCH_SEL,             ///< Selection to show the dispatch button for trains only.
+	WID_GL_DISPATCH,                 ///< Dispatch pool button.
 	WID_GL_REPLACE_PROTECTION,       ///< Replace protection button.
 	WID_GL_INFO,                     ///< Group info.
 };

@@ -156,6 +156,16 @@ add_files(
     direction_type.h
     disaster_vehicle.cpp
     disaster_vehicle.h
+    dispatch.cpp
+    dispatch_base.h
+    dispatch_cmd.cpp
+    dispatch_cmd.h
+    dispatch_func.h
+    dispatch_gui.cpp
+    dispatch_gui.h
+    dispatch_score.cpp
+    dispatch_score.h
+    dispatch_type.h
     dock_cmd.h
     dock_gui.cpp
     driver.cpp
@@ -381,6 +391,12 @@ add_files(
     rail_cmd.h
     rail_gui.cpp
     rail_gui.h
+    rail_layout.cpp
+    rail_layout.h
+    rail_layout_cmd.cpp
+    rail_layout_cmd.h
+    rail_layout_gui.cpp
+    rail_layout_gui.h
     rail_map.h
     rail_type.h
     random_access_file.cpp

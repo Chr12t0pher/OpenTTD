@@ -213,6 +213,7 @@ enum class Commands : uint8_t {
 	BuildObjectArea, ///< build an area of objects
 	BuildTunnel, ///< build a tunnel
 
+	BuildRailLayout, ///< build a rail station with junctions and signals from the layout library
 	RemoveFromRailStation, ///< remove a (rectangle of) tiles from a rail station
 	ConvertRail, ///< convert a rail type
 
@@ -364,6 +365,17 @@ enum class Commands : uint8_t {
 	RemoveAllVehiclesGroup, ///< remove all vehicles from a group
 	SetGroupFlag, ///< set/clear a flag for a group
 	SetGroupLivery, ///< set the livery for a group
+
+	CreateDispatchPool, ///< create a dispatch pool for a group
+	DeleteDispatchPool, ///< delete a dispatch pool
+	SetDispatchPoolEnabled, ///< switch a dispatch pool on or off
+	SetDispatchPoolPolicy, ///< change a setting of a dispatch pool
+	SetDispatchPoolCargo, ///< set the cargo of a dispatch pool
+	SetDispatchPoolDropoff, ///< set the drop-off of a dispatch pool
+	SetDispatchPoolDepot, ///< set the idle depot of a dispatch pool
+	AddDispatchPickup, ///< add a pickup to a dispatch pool
+	RemoveDispatchPickup, ///< remove a pickup from a dispatch pool
+	ModifyDispatchPickup, ///< change the settings of a pickup of a dispatch pool
 
 	MoveOrder, ///< move an order
 	ChangeTimetable, ///< change the timetable for a vehicle

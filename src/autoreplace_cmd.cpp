@@ -12,6 +12,7 @@
 #include "company_func.h"
 #include "train.h"
 #include "command_func.h"
+#include "dispatch_func.h"
 #include "engine_func.h"
 #include "vehicle_func.h"
 #include "vehicle_gui.h"
@@ -443,6 +444,7 @@ static CommandCost CopyHeadSpecificThings(Vehicle *old_head, Vehicle *new_head, 
 	if (cost.Succeeded() && old_head != new_head && flags.Test(DoCommandFlag::Execute)) {
 		/* Copy other things which cannot be copied by a command and which shall not stay reset from the build vehicle command */
 		new_head->CopyVehicleConfigAndStatistics(old_head);
+		if (old_head->type == VehicleType::Train) MoveDispatchJob(Train::From(old_head), Train::From(new_head));
 		GroupStatistics::AddProfitLastYear(new_head);
 
 		/* Switch vehicle windows/news to the new vehicle, so they are not closed/deleted when the old vehicle is sold */
@@ -801,6 +803,7 @@ CommandCost CmdAutoreplaceVehicle(DoCommandFlags flags, VehicleID veh_id)
 		/* We have to construct the new vehicle chain to test whether it is valid.
 		 * Vehicle construction needs random bits, so we have to save the random seeds
 		 * to prevent desyncs and to replay newgrf callbacks during DoCommandFlag::Execute */
+		std::optional<DispatchSuspender> suspender(std::in_place);
 		SavedRandomSeeds saved_seeds;
 		SaveRandomSeeds(&saved_seeds);
 		if (free_wagon) {
@@ -818,6 +821,9 @@ CommandCost CmdAutoreplaceVehicle(DoCommandFlags flags, VehicleID veh_id)
 			}
 			assert(ret.Succeeded() && ret.GetCost() == cost.GetCost());
 		}
+
+		suspender.reset();
+		if (v->type == VehicleType::Train) UpdateDispatchMembership(Train::From(v));
 
 		/* Restart the vehicle */
 		if (!was_stopped) cost.AddCost(DoCmdStartStopVehicle(v, false));

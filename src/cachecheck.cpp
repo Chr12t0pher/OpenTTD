@@ -8,6 +8,7 @@
 /** @file cachecheck.cpp Check caches. */
 
 #include "stdafx.h"
+#include "dispatch_func.h"
 #include "aircraft.h"
 #include "company_base.h"
 #include "debug.h"
@@ -146,6 +147,8 @@ void CheckCaches()
 		gro_cache.clear();
 		tra_cache.clear();
 	}
+
+	CheckDispatchPoolCaches();
 
 	/* Check whether the caches are still valid */
 	for (Vehicle *v : Vehicle::Iterate()) {

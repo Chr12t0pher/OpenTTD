@@ -15,6 +15,7 @@
 #include "strings_func.h"
 #include "company_func.h"
 #include "dropdown_type.h"
+#include "dispatch_func.h"
 #include "dropdown_func.h"
 #include "textbuf_gui.h"
 #include "tilehighlight_func.h"
@@ -543,6 +544,12 @@ private:
 	bool can_do_autorefit = false; ///< Vehicle chain can be auto-refitted.
 
 	/**
+	 * Are the orders managed by a dispatch pool, rather than by the player?
+	 * @return \c true iff the orders can't be changed.
+	 */
+	bool IsLocked() const { return IsDispatchMember(this->vehicle); }
+
+	/**
 	 * Return the memorised selected order.
 	 * @return the memorised order if it is a valid one
 	 *  else return the number of orders
@@ -1063,6 +1070,15 @@ public:
 		/* Disable list of vehicles with the same shared orders if there is no list */
 		this->SetWidgetDisabledState(WID_O_SHARED_ORDER_LIST, !shared_orders);
 
+		/* The dispatcher manages the orders of the trains in its pool. */
+		if (this->IsLocked()) {
+			this->SetWidgetsDisabledState(true, WID_O_SKIP, WID_O_DELETE, WID_O_STOP_SHARING, WID_O_GOTO, WID_O_FULL_LOAD, WID_O_UNLOAD, WID_O_REFIT, WID_O_REFIT_DROPDOWN);
+			if (order != nullptr) this->SetWidgetsDisabledState(true, WID_O_DEPOT_ACTION);
+			if (train_row_sel != nullptr) this->DisableWidget(WID_O_NON_STOP);
+		} else {
+			this->SetWidgetsDisabledState(false, WID_O_GOTO, WID_O_DEPOT_ACTION);
+		}
+
 		this->SetDirty();
 	}
 
@@ -1196,7 +1212,7 @@ public:
 				/* This order won't be selected any more, close all child windows and dropdowns */
 				this->CloseChildWindows();
 
-				if (sel == INVALID_VEH_ORDER_ID || this->vehicle->owner != _local_company) {
+				if (sel == INVALID_VEH_ORDER_ID || this->vehicle->owner != _local_company || this->IsLocked()) {
 					/* Deselect clicked order */
 					this->selected_order = -1;
 				} else if (sel == this->selected_order && click_count > 1) {
@@ -1433,7 +1449,7 @@ public:
 
 	EventState OnHotkey(int hotkey) override
 	{
-		if (this->vehicle->owner != _local_company) return EventState::NotHandled;
+		if (this->vehicle->owner != _local_company || this->IsLocked()) return EventState::NotHandled;
 
 		switch (hotkey) {
 			case OHK_SKIP:           this->OrderClick_Skip(); break;
