@@ -402,9 +402,10 @@ static bool SetIdle(const DispatchPool &pool, Train *v, DispatchReasonType reaso
  * @param v The train.
  * @param[in,out] claims The current claims, updated for the choice made.
  * @param exclude Pickup the train must not go to, or StationID::Invalid().
+ * @param[in,out] hopeless_capacity Lowered to the capacity of the train when no train of at least that capacity can get a job with these claims.
  * @return \c false when the train is in a station and has to stay there.
  */
-static bool AssignJob(const DispatchPool &pool, Train *v, DispatchClaims &claims, StationID exclude = StationID::Invalid())
+static bool AssignJob(const DispatchPool &pool, Train *v, DispatchClaims &claims, StationID exclude = StationID::Invalid(), uint *hopeless_capacity = nullptr)
 {
 	DispatchJob &job = v->dispatch;
 	std::erase_if(job.unreachable, [](const DispatchUnreachable &mark) { return mark.until <= TimerGameTick::counter; });
@@ -431,7 +432,12 @@ static bool AssignJob(const DispatchPool &pool, Train *v, DispatchClaims &claims
 		}
 		choice = ChooseDispatchStandby(candidates, pool.policy, load.capacity);
 	}
-	if (!choice.index.has_value()) return SetIdle(pool, v, choice.reason);
+	if (!choice.index.has_value()) {
+		if (hopeless_capacity != nullptr && choice.reason == DispatchReasonType::NoPickup && exclude == StationID::Invalid() && job.unreachable.empty()) {
+			*hopeless_capacity = std::min(*hopeless_capacity, load.capacity);
+		}
+		return SetIdle(pool, v, choice.reason);
+	}
 
 	/* When it can't be started it can't do the job either. */
 	if (job.halted && !StartTrain(v)) return SetIdle(pool, v, job.reason);
@@ -919,6 +925,22 @@ static void CheckLostTrain(const DispatchPool &pool, Train *v)
 }
 
 /**
+ * Check whether looking for a job for a train would not change anything. With many trains waiting
+ * in depots, looking at all pickups for each of them would take too long.
+ * @param pool The pool.
+ * @param v The train, without a job.
+ * @param hopeless_capacity Capacity from which on trains can't get a job.
+ * @return \c true iff the train is waiting in a depot, and has to continue doing so.
+ */
+static bool IsWaitingInVain(const DispatchPool &pool, const Train *v, uint hopeless_capacity)
+{
+	if (!v->dispatch.halted || v->dispatch.reason != DispatchReasonType::NoPickup) return false;
+
+	const DispatchLoad load = GetLoad(v, pool.cargo);
+	return load.stored == 0 && load.capacity >= hopeless_capacity && CheckTrainForDispatchPool(v, pool).Succeeded();
+}
+
+/**
  * Do the periodic work for a pool: verify its stations and look for jobs for idle trains.
  * @param pool The pool.
  */
@@ -948,11 +970,14 @@ static void RunDispatchPool(DispatchPool &pool)
 
 	/* Members are sorted by index, and each choice is taken into account for the ones after it. */
 	DispatchClaims claims = GetClaims(pool);
+	/* Claims only grow here, so what is not worth a trip for one train will not become so for a later one. */
+	uint hopeless_capacity = UINT_MAX;
 	for (VehicleID id : pool.members) {
 		Train *v = Train::Get(id);
 		DispatchJob &job = v->dispatch;
 		if (job.phase != DispatchPhase::Idle || IsStoppedByPlayer(v)) continue;
-		if (!AssignJob(pool, v, claims) || !job.hold) continue;
+		if (IsWaitingInVain(pool, v, hopeless_capacity)) continue;
+		if (!AssignJob(pool, v, claims, StationID::Invalid(), &hopeless_capacity) || !job.hold) continue;
 
 		job.hold = false;
 		if (job.phase == DispatchPhase::ToPickup && job.pickup == v->last_station_visited && v->current_order.IsType(OT_LOADING)) {
