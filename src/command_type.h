@@ -213,6 +213,7 @@ enum class Commands : uint8_t {
 	BuildObjectArea, ///< build an area of objects
 	BuildTunnel, ///< build a tunnel
 
+	BuildRailLayout, ///< build a rail station with junctions and signals from the layout library
 	RemoveFromRailStation, ///< remove a (rectangle of) tiles from a rail station
 	ConvertRail, ///< convert a rail type
 

@@ -34,6 +34,7 @@
 #include "../object_cmd.h"
 #include "../order_cmd.h"
 #include "../rail_cmd.h"
+#include "../rail_layout_cmd.h"
 #include "../road_cmd.h"
 #include "../roadveh_cmd.h"
 #include "../settings_cmd.h"
@@ -85,7 +86,8 @@ static constexpr auto _callback_tuple = std::make_tuple(
 	&CcGame,
 	&CcAddVehicleNewGroup,
 	&CcMoveStationName,
-	&CcMoveWaypointName
+	&CcMoveWaypointName,
+	&CcBuildRailLayout
 );
 
 #ifdef SILENCE_GCC_FUNCTION_POINTER_CAST

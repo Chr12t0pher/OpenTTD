@@ -2865,6 +2865,7 @@ STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_BRIDGE                  :{BLACK}Build ra
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_TUNNEL                  :{BLACK}Build railway tunnel. Also press Shift to show cost estimate only
 STR_RAIL_TOOLBAR_TOOLTIP_TOGGLE_BUILD_REMOVE_FOR                :{BLACK}Toggle build/remove for railway track, signals, waypoints and stations. Ctrl+Click to also remove the rail of waypoints and stations
 STR_RAIL_TOOLBAR_TOOLTIP_CONVERT_RAIL                           :{BLACK}Convert/Upgrade the type of rail. Also press Shift to show cost estimate only
+STR_RAIL_TOOLBAR_TOOLTIP_BUILD_LAYOUT                           :{BLACK}Build a complete station with junctions and signals from the layout library. Land is levelled where necessary. Ctrl+Click to select another station to join. Also press Shift to show cost estimate only
 
 STR_RAIL_NAME_RAILROAD                                          :Railway
 STR_RAIL_NAME_ELRAIL                                            :Electrified railway
@@ -2874,6 +2875,29 @@ STR_RAIL_NAME_MAGLEV                                            :Maglev
 # Rail depot construction window
 STR_BUILD_DEPOT_TRAIN_ORIENTATION_CAPTION                       :{WHITE}Train Depot Orientation
 STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP                       :{BLACK}Select railway depot orientation
+
+# Rail layout library window
+STR_RAIL_LAYOUT_CAPTION                                         :{WHITE}Station Layout Library
+STR_RAIL_LAYOUT_TERMINUS                                        :{BLACK}Terminus
+STR_RAIL_LAYOUT_TERMINUS_TOOLTIP                                :{BLACK}Dead-end station: trains enter and leave on the same side. Compact, but arriving and departing trains can get in each other's way
+STR_RAIL_LAYOUT_RORO                                            :{BLACK}Ro-ro
+STR_RAIL_LAYOUT_RORO_TOOLTIP                                    :{BLACK}Roll-on/roll-off station: trains enter on one side and leave on the other, so arriving trains never have to wait for departing ones to cross
+STR_RAIL_LAYOUT_THROUGH                                         :{BLACK}Through
+STR_RAIL_LAYOUT_THROUGH_TOOLTIP                                 :{BLACK}Station on a double-track main line, with separate platforms for each direction
+STR_RAIL_LAYOUT_PREVIEW_TOOLTIP                                 :{BLACK}Preview of the layout. Platforms are yellow, arrows are signals in the direction of travel: white for one-way path signals, green for normal path signals
+STR_RAIL_LAYOUT_SIZE                                            :{BLACK}Size: {GOLD}{NUM} x {NUM} tiles
+STR_RAIL_LAYOUT_PLATFORMS                                       :{BLACK}Number of platforms
+STR_RAIL_LAYOUT_PLATFORMS_TOOLTIP                               :{BLACK}Select the number of platforms. Ctrl+Click to change by 5
+STR_RAIL_LAYOUT_LENGTH                                          :{BLACK}Platform length
+STR_RAIL_LAYOUT_LENGTH_TOOLTIP                                  :{BLACK}Select the length of the platforms. Ctrl+Click to change by 5
+STR_RAIL_LAYOUT_APPROACH                                        :{BLACK}Approach length
+STR_RAIL_LAYOUT_APPROACH_TOOLTIP                                :{BLACK}Select the length of the track outside of the junctions. Use at least the train length, so departing trains do not block the junction when they have to wait. Ctrl+Click to change by 5
+STR_RAIL_LAYOUT_ROTATE                                          :{BLACK}Rotate
+STR_RAIL_LAYOUT_ROTATE_TOOLTIP                                  :{BLACK}Rotate the layout by a quarter turn
+STR_RAIL_LAYOUT_LEFT_HAND                                       :{BLACK}Left-hand running
+STR_RAIL_LAYOUT_LEFT_HAND_TOOLTIP                               :{BLACK}Make trains keep left instead of right on double track
+STR_RAIL_LAYOUT_FAST                                            :{BLACK}Fast terminus
+STR_RAIL_LAYOUT_FAST_TOOLTIP                                    :{BLACK}Give each pair of platforms its own entry and exit track, with the exit tracks in tunnels below the entry tracks. Needs more space, but trains only get in the way of trains using the same pair. For a terminus with at least 3 platforms
 
 # Rail waypoint construction window
 STR_WAYPOINT_CAPTION                                            :{WHITE}Waypoint
@@ -5328,6 +5352,7 @@ STR_ERROR_NO_SUITABLE_PLACES_FOR_INDUSTRIES_EXPLANATION         :Change the map 
 
 # Station construction related errors
 STR_ERROR_CAN_T_BUILD_RAILROAD_STATION                          :Can't build railway station here...
+STR_ERROR_CAN_T_BUILD_RAIL_LAYOUT                               :Can't build station layout here...
 STR_ERROR_CAN_T_BUILD_BUS_STATION                               :Can't build bus station...
 STR_ERROR_CAN_T_BUILD_TRUCK_STATION                             :Can't build lorry station...
 STR_ERROR_CAN_T_BUILD_PASSENGER_TRAM_STATION                    :Can't build passenger tram station...
