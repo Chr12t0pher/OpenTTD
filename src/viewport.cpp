@@ -64,6 +64,7 @@
 #include "core/backup_type.hpp"
 #include "landscape.h"
 #include "viewport_func.h"
+#include "track_planner.h"
 #include "station_base.h"
 #include "station_func.h"
 #include "waypoint_base.h"
@@ -1114,6 +1115,26 @@ static void HighlightTownLocalAuthorityTiles(const TileInfo *ti)
 }
 
 /**
+ * Draw the part of the planned track that is on a tile.
+ * @param *ti TileInfo Tile that is being drawn
+ */
+static void DrawPlannedTrack(const TileInfo *ti)
+{
+	const PlannedTileHighlight *highlight = GetPlannedTileHighlight(ti->tile);
+	if (highlight == nullptr) return;
+
+	if (highlight->span) {
+		DrawTileSelectionRect(ti, PALETTE_SEL_TILE_BLUE);
+	} else if (highlight->endpoint) {
+		DrawTileSelectionRect(ti, PAL_NONE);
+	} else if (highlight->terraform) {
+		DrawTileSelectionRect(ti, PALETTE_SEL_TILE_RED);
+	}
+	/* The order of the highlight styles is the same as the order of the tracks. */
+	for (Track track : highlight->tracks) DrawAutorailSelection(ti, static_cast<HighLightStyle>(to_underlying(track)));
+}
+
+/**
  * Checks if the specified tile is selected and if so draws selection using correct selectionstyle.
  * @param *ti TileInfo Tile that is being drawn
  */
@@ -1128,6 +1149,8 @@ static void DrawTileSelection(const TileInfo *ti)
 
 	TileHighlightType tht = GetTileHighlightType(ti->tile);
 	DrawTileHighlightType(ti, tht);
+
+	DrawPlannedTrack(ti);
 
 	/* No tile selection active? */
 	if ((_thd.drawstyle & HT_DRAG_MASK) == HT_NONE) return;

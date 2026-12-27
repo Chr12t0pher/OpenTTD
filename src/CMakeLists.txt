@@ -554,6 +554,10 @@ add_files(
     townname_func.h
     townname_type.h
     track_func.h
+    track_planner.cpp
+    track_planner.h
+    track_planner_gui.cpp
+    track_planner_gui.h
     track_type.h
     train.h
     train_cmd.cpp

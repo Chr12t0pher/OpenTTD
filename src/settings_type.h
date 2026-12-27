@@ -268,6 +268,16 @@ struct GUISettings {
 	bool quick_goto; ///< Allow quick access to 'goto button' in vehicle orders window
 	bool auto_euro; ///< automatically switch to euro in 2002
 	uint8_t drag_signals_density; ///< many signals density
+	uint8_t track_planner_tracks; ///< number of parallel tracks to plan
+	uint8_t track_planner_cost; ///< importance of construction costs for the track planner
+	uint8_t track_planner_terraform; ///< importance of avoiding terraforming for the track planner
+	uint8_t track_planner_speed; ///< importance of fast curves and bridges for the track planner
+	uint8_t track_planner_flatness; ///< importance of avoiding slopes for the track planner
+	uint8_t track_planner_straightness; ///< importance of avoiding curves for the track planner
+	bool track_planner_allow_terraform; ///< whether the track planner may change the landscape
+	bool track_planner_allow_bridges; ///< whether the track planner may use bridges
+	bool track_planner_allow_tunnels; ///< whether the track planner may use tunnels
+	bool track_planner_allow_crossings; ///< whether the track planner may use level crossings
 	bool drag_signals_fixed_distance; ///< keep fixed distance between signals when dragging
 	TimerGameCalendar::Year semaphore_build_before; ///< build semaphore signals automatically before this year
 	uint8_t news_message_timeout; ///< how much longer than the news message "age" should we keep the message in the history

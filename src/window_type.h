@@ -115,6 +115,12 @@ enum class WindowClass : uint16_t {
 	BuildSignal,
 
 	/**
+	 * Track planner; %Window numbers:
+	 *   - #TransportType::Rail = #TrackPlannerWidgets
+	 */
+	TrackPlanner,
+
+	/**
 	 * Small map; %Window numbers:
 	 *   - 0 = #SmallMapWidgets
 	 */

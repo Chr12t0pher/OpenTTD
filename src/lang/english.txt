@@ -2864,6 +2864,7 @@ STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_BRIDGE                  :{BLACK}Build ra
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_TUNNEL                  :{BLACK}Build railway tunnel. Also press Shift to show cost estimate only
 STR_RAIL_TOOLBAR_TOOLTIP_TOGGLE_BUILD_REMOVE_FOR                :{BLACK}Toggle build/remove for railway track, signals, waypoints and stations. Ctrl+Click to also remove the rail of waypoints and stations
 STR_RAIL_TOOLBAR_TOOLTIP_CONVERT_RAIL                           :{BLACK}Convert/Upgrade the type of rail. Also press Shift to show cost estimate only
+STR_RAIL_TOOLBAR_TOOLTIP_TRACK_PLANNER                          :{BLACK}Open the track planner, to find a route for parallel railway tracks between two places and build it
 
 STR_RAIL_NAME_RAILROAD                                          :Railway
 STR_RAIL_NAME_ELRAIL                                            :Electrified railway
@@ -2980,6 +2981,54 @@ STR_BUILD_SIGNAL_CONVERT_TOOLTIP                                :{BLACK}Signal C
 STR_BUILD_SIGNAL_DRAG_SIGNALS_DENSITY_TOOLTIP                   :{BLACK}Dragging signal distance
 STR_BUILD_SIGNAL_DRAG_SIGNALS_DENSITY_DECREASE_TOOLTIP          :{BLACK}Decrease dragging signal distance
 STR_BUILD_SIGNAL_DRAG_SIGNALS_DENSITY_INCREASE_TOOLTIP          :{BLACK}Increase dragging signal distance
+
+# Track planner window
+STR_TRACK_PLANNER_CAPTION                                       :{WHITE}Track Planner
+STR_TRACK_PLANNER_TRACKS                                        :{BLACK}Parallel tracks:
+STR_TRACK_PLANNER_TRACKS_TOOLTIP                                :{BLACK}Select the number of parallel tracks
+STR_TRACK_PLANNER_PRESET                                        :{BLACK}Priorities:
+STR_TRACK_PLANNER_PRESET_TOOLTIP                                :{BLACK}Select a common combination of priorities. Use the sliders to fine-tune it
+STR_TRACK_PLANNER_PRESET_BALANCED                               :Balanced
+STR_TRACK_PLANNER_PRESET_CHEAPEST                               :Cheapest
+STR_TRACK_PLANNER_PRESET_FASTEST                                :Fastest
+STR_TRACK_PLANNER_PRESET_LANDSCAPE                              :Preserve landscape
+STR_TRACK_PLANNER_PRESET_FLATTEST                               :Flattest
+STR_TRACK_PLANNER_PRESET_STRAIGHTEST                            :Straightest
+STR_TRACK_PLANNER_PRESET_CUSTOM                                 :Custom
+STR_TRACK_PLANNER_COST                                          :{BLACK}Low cost
+STR_TRACK_PLANNER_COST_TOOLTIP                                  :{BLACK}How important a low construction cost is
+STR_TRACK_PLANNER_TERRAFORM                                     :{BLACK}Little terraforming
+STR_TRACK_PLANNER_TERRAFORM_TOOLTIP                             :{BLACK}How important it is to leave the landscape as it is
+STR_TRACK_PLANNER_SPEED                                         :{BLACK}High speed
+STR_TRACK_PLANNER_SPEED_TOOLTIP                                 :{BLACK}How important wide curves and fast bridges are
+STR_TRACK_PLANNER_FLATNESS                                      :{BLACK}Flatness
+STR_TRACK_PLANNER_FLATNESS_TOOLTIP                              :{BLACK}How important it is to avoid slopes
+STR_TRACK_PLANNER_STRAIGHTNESS                                  :{BLACK}Straightness
+STR_TRACK_PLANNER_STRAIGHTNESS_TOOLTIP                          :{BLACK}How important it is to avoid curves
+STR_TRACK_PLANNER_ALLOW_TERRAFORM                               :{BLACK}Terraforming
+STR_TRACK_PLANNER_ALLOW_TERRAFORM_TOOLTIP                       :{BLACK}Allow changing the landscape
+STR_TRACK_PLANNER_ALLOW_BRIDGES                                 :{BLACK}Bridges
+STR_TRACK_PLANNER_ALLOW_BRIDGES_TOOLTIP                         :{BLACK}Allow building bridges
+STR_TRACK_PLANNER_ALLOW_TUNNELS                                 :{BLACK}Tunnels
+STR_TRACK_PLANNER_ALLOW_TUNNELS_TOOLTIP                         :{BLACK}Allow building tunnels
+STR_TRACK_PLANNER_ALLOW_CROSSINGS                               :{BLACK}Level crossings
+STR_TRACK_PLANNER_ALLOW_CROSSINGS_TOOLTIP                       :{BLACK}Allow building level crossings
+STR_TRACK_PLANNER_STATUS_IDLE                                   :{BLACK}Choose the route to start planning
+STR_TRACK_PLANNER_STATUS_SELECT_START                           :{BLACK}Click the tile where the tracks start
+STR_TRACK_PLANNER_STATUS_SELECT_END                             :{BLACK}Click the tile where the tracks end
+STR_TRACK_PLANNER_STATUS_SEARCHING                              :{BLACK}Searching for the best route...
+STR_TRACK_PLANNER_STATUS_NO_ROUTE                               :{RED}No route found. Try other places, or allow more ways to build
+STR_TRACK_PLANNER_STATUS_TOO_COMPLEX                            :{RED}The route is too complicated. Try another start or end, or plan it in shorter parts
+STR_TRACK_PLANNER_STATUS_BUILDING                               :{BLACK}Building... {NUM}%
+STR_TRACK_PLANNER_PLAN_COST                                     :{BLACK}Estimated cost: {GOLD}{CURRENCY_LONG}
+STR_TRACK_PLANNER_PLAN_ROUTE                                    :{BLACK}Length: {GOLD}{COMMA}{BLACK} tile{P "" s}, {GOLD}{COMMA}{BLACK} curve{P "" s}, {GOLD}{COMMA}{BLACK} slope{P "" s}
+STR_TRACK_PLANNER_PLAN_WORKS                                    :{BLACK}Bridges: {GOLD}{COMMA}{BLACK}, tunnels: {GOLD}{COMMA}{BLACK}, terraforming: {GOLD}{COMMA}
+STR_TRACK_PLANNER_SELECT                                        :{BLACK}Choose route
+STR_TRACK_PLANNER_SELECT_TOOLTIP                                :{BLACK}Click the first and then the last tile of the route. Click a station, or the tile next to existing track, to connect to it
+STR_TRACK_PLANNER_BUILD                                         :{BLACK}Build
+STR_TRACK_PLANNER_BUILD_TOOLTIP                                 :{BLACK}Build the planned tracks
+STR_TRACK_PLANNER_CLEAR                                         :{BLACK}Clear
+STR_TRACK_PLANNER_CLEAR_TOOLTIP                                 :{BLACK}Forget the planned route, or stop building
 
 # Bridge selection window
 STR_SELECT_RAIL_BRIDGE_CAPTION                                  :{WHITE}Select Rail Bridge
@@ -5343,6 +5392,7 @@ STR_ERROR_CROSSING_DISALLOWED_RAIL                              :level crossings
 STR_ERROR_CROSSING_DISALLOWED_ROAD                              :level crossings not allowed for this road type
 STR_ERROR_CAN_T_BUILD_SIGNALS_HERE                              :Can't build signals here...
 STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK                            :Can't build railway track here...
+STR_ERROR_CAN_T_BUILD_PLANNED_TRACK                             :{WHITE}Can't build the planned tracks here...
 STR_ERROR_CAN_T_REMOVE_RAILROAD_TRACK                           :Can't remove railway track from here...
 STR_ERROR_CAN_T_REMOVE_SIGNALS_FROM                             :Can't remove signals from here...
 STR_ERROR_SIGNAL_CAN_T_CONVERT_SIGNALS_HERE                     :Can't convert signals here...
